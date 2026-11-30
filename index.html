@@ -1,0 +1,4260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)" />
+  <title>Nährwert</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & THEME TOKENS (Mobile-First, iOS / Linear inspiriert)
+       ========================================================================== */
+    :root {
+      --bg-outer: #ecece9;
+      --bg: #f6f6f4;
+      --surface: #ffffff;
+      --surface-muted: #f0f0ed;
+      --surface-active: #e7e7e3;
+      --glass: rgba(246, 246, 244, 0.84);
+      --glass-bottom: rgba(255, 255, 255, 0.88);
+
+      --border: rgba(24, 24, 27, 0.08);
+      --border-strong: rgba(24, 24, 27, 0.16);
+
+      --text: #141416;
+      --text-secondary: #62626a;
+      --text-tertiary: #96969f;
+
+      --accent: #141416;
+      --accent-fg: #ffffff;
+
+      /* Dezente Makronährstoff-Akzente */
+      --c-kcal: #141416;
+      --c-protein: #3b7ea1;
+      --c-carbs: #c78b2e;
+      --c-fat: #c96256;
+      --c-fiber: #4c8a6a;
+      --c-salt: #7d7d86;
+
+      --c-danger: #c93b3b;
+      --c-danger-bg: rgba(201, 59, 59, 0.09);
+
+      --backdrop: rgba(12, 12, 14, 0.38);
+      --shadow-shell: 0 0 40px rgba(0, 0, 0, 0.06);
+      --shadow-fab: 0 6px 20px rgba(20, 20, 22, 0.22);
+      --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-sheet: 22px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --topbar-h: 54px;
+      --bottombar-h: 64px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Automatischer System-Dark-Mode */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-outer: #050506;
+        --bg: #0e0e10;
+        --surface: #17171a;
+        --surface-muted: #212125;
+        --surface-active: #2a2a30;
+        --glass: rgba(14, 14, 16, 0.84);
+        --glass-bottom: rgba(23, 23, 26, 0.90);
+
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.16);
+
+        --text: #f3f3f1;
+        --text-secondary: #9898a2;
+        --text-tertiary: #62626b;
+
+        --accent: #f3f3f1;
+        --accent-fg: #0e0e10;
+
+        --c-kcal: #f3f3f1;
+        --c-protein: #63a6cc;
+        --c-carbs: #dfb059;
+        --c-fat: #df7b70;
+        --c-fiber: #6eb38f;
+        --c-salt: #9898a2;
+
+        --c-danger: #e56464;
+        --c-danger-bg: rgba(229, 100, 100, 0.14);
+
+        --backdrop: rgba(0, 0, 0, 0.62);
+        --shadow-shell: 0 0 50px rgba(0, 0, 0, 0.45);
+        --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.45);
+        --shadow-sheet: 0 -12px 44px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    /* Manueller Dark-Mode Override */
+    :root[data-theme="dark"] {
+      --bg-outer: #050506;
+      --bg: #0e0e10;
+      --surface: #17171a;
+      --surface-muted: #212125;
+      --surface-active: #2a2a30;
+      --glass: rgba(14, 14, 16, 0.84);
+      --glass-bottom: rgba(23, 23, 26, 0.90);
+
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text: #f3f3f1;
+      --text-secondary: #9898a2;
+      --text-tertiary: #62626b;
+
+      --accent: #f3f3f1;
+      --accent-fg: #0e0e10;
+
+      --c-kcal: #f3f3f1;
+      --c-protein: #63a6cc;
+      --c-carbs: #dfb059;
+      --c-fat: #df7b70;
+      --c-fiber: #6eb38f;
+      --c-salt: #9898a2;
+
+      --c-danger: #e56464;
+      --c-danger-bg: rgba(229, 100, 100, 0.14);
+
+      --backdrop: rgba(0, 0, 0, 0.62);
+      --shadow-shell: 0 0 50px rgba(0, 0, 0, 0.45);
+      --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-sheet: 0 -12px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE ERGONOMICS
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg-outer);
+      color: var(--text);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-outer);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .tap {
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .tap:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--border-strong);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. MOBILE-FIRST APP SHELL (Desktop: zentrierte 480px App-Spalte)
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: var(--shadow-shell);
+      }
+    }
+
+    /* Sticky halbtransparente Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: var(--safe-top);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      height: var(--topbar-h);
+      padding: 0 12px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topbar-date-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .icon-btn-muted {
+      color: var(--text-secondary);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .date-trigger {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-trigger:hover {
+      background: var(--surface-muted);
+    }
+
+    /* Haupt-Scrollbereich */
+    .app-content {
+      flex: 1;
+      padding: 18px 16px calc(var(--bottombar-h) + var(--safe-bottom) + 28px);
+    }
+
+    /* Feste untere App-Navigationsleiste (3 Elemente) */
+    .bottombar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 25;
+      background: var(--glass-bottom);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    @media (min-width: 500px) {
+      .bottombar {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    .bottombar-inner {
+      height: var(--bottombar-h);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 16px;
+    }
+
+    .nav-tab {
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-tertiary);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-tab.active {
+      color: var(--text);
+    }
+
+    .fab-add {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-fab);
+      margin: 0 12px;
+    }
+
+    /* ==========================================================================
+       4. SHARED COMPONENTS (Buttons, Inputs, Segmented Control, Cards)
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-secondary {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--c-danger-bg);
+      color: var(--c-danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.8125rem;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .segmented {
+      display: flex;
+      width: 100%;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      flex: 1;
+      min-height: 36px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .segmented-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 0.9375rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .macro-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-p { background: var(--c-protein); }
+    .dot-c { background: var(--c-carbs); }
+    .dot-f { background: var(--c-fat); }
+
+    .inline-error {
+      font-size: 0.8125rem;
+      color: var(--c-danger);
+      background: var(--c-danger-bg);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .inline-confirm {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--c-danger-bg);
+      color: var(--c-danger);
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+
+    .inline-confirm-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 56px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .empty-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .empty-sub {
+      font-size: 0.825rem;
+      color: var(--text-secondary);
+      max-width: 260px;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       5. TAB 1: EINTRÄGE
+       ========================================================================== */
+    .day-card {
+      width: 100%;
+      text-align: left;
+      padding: 20px 18px 18px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .day-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .day-kcal-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .day-kcal-num {
+      font-size: 2.15rem;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .day-kcal-unit {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .day-kcal-goal {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+    }
+
+    .day-detail-hint {
+      color: var(--text-tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.75rem;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: var(--surface-muted);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .day-macros {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .macro-col-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 3px;
+    }
+
+    .macro-col-val {
+      font-size: 0.975rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .macro-col-goal {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      margin-left: 2px;
+    }
+
+    /* Mahlzeiten-Liste */
+    .section-heading {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+      padding: 0 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .meal-group {
+      margin-bottom: 22px;
+    }
+
+    .meal-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .meal-row {
+      width: 100%;
+      min-height: 62px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meal-row:last-child {
+      border-bottom: none;
+    }
+
+    .meal-row:active {
+      background: var(--surface-muted);
+    }
+
+    .meal-row-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .meal-row-title-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .meal-row-name {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meal-row-time {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .meal-row-macros {
+      font-size: 0.775rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .meal-row-kcal {
+      text-align: right;
+      flex-shrink: 0;
+      font-size: 0.975rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .meal-row-kcal span {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      margin-left: 2px;
+    }
+
+    /* ==========================================================================
+       6. TAB 2: AUSWERTUNG
+       ========================================================================== */
+    .period-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 16px;
+    }
+
+    .period-label-box {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .period-label-main {
+      font-size: 0.925rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .period-label-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .stats-card {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .stats-kcal-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .stat-big {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .stat-unit {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .macro-bar {
+      height: 8px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .macro-bar-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .macro-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+
+    .macro-legend-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .macro-legend-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+    }
+
+    .macro-legend-val {
+      font-weight: 600;
+      color: var(--text);
+      padding-left: 12px;
+    }
+
+    /* Metrik-Pills (horizontal scrollbar ohne sichtbare Scrollbar) */
+    .pills-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 99px;
+      font-size: 0.775rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .chart-readout {
+      min-height: 22px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .chart-readout-label {
+      color: var(--text-secondary);
+    }
+
+    .chart-readout-val {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 175px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-bar-rect {
+      transition: opacity 0.15s ease;
+    }
+
+    /* Aufklappbares Akkordeon */
+    .accordion-card {
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 50px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .accordion-chevron {
+      color: var(--text-tertiary);
+      transition: transform 0.2s ease;
+    }
+
+    .accordion-card.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .eu-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      margin-top: 8px;
+    }
+
+    .eu-detail-table th {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-align: right;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eu-detail-table th:first-child {
+      text-align: left;
+    }
+
+    .eu-detail-table td {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      color: var(--text);
+    }
+
+    .eu-detail-table td:first-child {
+      text-align: left;
+    }
+
+    .eu-detail-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .eu-detail-table tr.sub td:first-child {
+      padding-left: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Zutaten-Häufigkeit */
+    .ing-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ing-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ing-row:last-child {
+      border-bottom: none;
+    }
+
+    .ing-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .ing-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ing-count {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .ing-bar-track {
+      height: 3px;
+      width: 100%;
+      background: var(--surface-muted);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .ing-bar-fill {
+      height: 100%;
+      background: var(--text-secondary);
+      border-radius: 99px;
+    }
+
+    /* ==========================================================================
+       7. NATIVE BOTTOM SHEETS (mit Drag-Handle, Blur-Backdrop & Stacking)
+       ========================================================================== */
+    .sheet-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-layer.open {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    .sheet-layer.z-2 { z-index: 50; }
+    .sheet-layer.z-3 { z-index: 60; }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--backdrop);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .sheet-panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      max-height: min(92dvh, 780px);
+      background: var(--surface);
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .sheet-layer.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle-area {
+      padding: 10px 0 4px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+    }
+
+    .sheet-header {
+      padding: 4px 12px 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .sheet-body {
+      padding: 16px 18px 20px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+    }
+
+    .sheet-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       8. SPEZIFISCHE SHEET-INHALTE (Menü, Mahlzeit-Builder, Produkte)
+       ========================================================================== */
+    /* iOS-Settings-artige Menüliste */
+    .menu-group {
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .menu-row {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-row:last-child {
+      border-bottom: none;
+    }
+
+    .menu-row:active {
+      background: var(--surface-active);
+    }
+
+    .menu-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-icon {
+      color: var(--text-secondary);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .menu-label {
+      font-size: 0.925rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .menu-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      flex-shrink: 0;
+    }
+
+    .count-badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .menu-theme-row {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Mahlzeit-Builder: Position hinzufügen Box */
+    .builder-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    .picker-list {
+      max-height: 180px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .picker-item {
+      width: 100%;
+      min-height: 46px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .picker-item:last-child {
+      border-bottom: none;
+    }
+
+    .picker-item:active {
+      background: var(--surface-muted);
+    }
+
+    .picker-item-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .picker-item-meta {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    /* Produkt-Mengen-Konfigurator nach Auswahl */
+    .selected-prod-card {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .selected-prod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stepper-input {
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .pos-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .pos-preview-bar strong {
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    /* Aufklappbarer Bereich in Rohwerten */
+    .raw-extra-toggle {
+      width: 100%;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .raw-extra-panel {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Hinzugefügte Positionen in der Mahlzeit */
+    .pos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pos-card {
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pos-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pos-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pos-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .pos-remove {
+      width: 36px;
+      height: 36px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .pos-remove:active {
+      background: var(--surface-active);
+      color: var(--c-danger);
+    }
+
+    /* EU-Nährwerttabelle im Produktformular */
+    .eu-form-table {
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .eu-form-row {
+      display: grid;
+      grid-template-columns: 1fr 116px;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eu-form-row:last-child {
+      border-bottom: none;
+    }
+
+    .eu-form-row.sub {
+      padding-left: 24px;
+    }
+
+    .eu-form-label {
+      font-size: 0.835rem;
+      color: var(--text);
+    }
+
+    .eu-form-row.sub .eu-form-label {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .eu-form-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .eu-form-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: right;
+      font-size: 0.875rem;
+    }
+
+    .eu-form-input:focus {
+      outline: none;
+      border-color: var(--text);
+    }
+
+    .eu-form-unit {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    /* Produkt-Datenbank-Liste */
+    .db-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .db-item:last-child {
+      border-bottom: none;
+    }
+
+    .db-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .db-item-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .db-item-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         STICKY TOPBAR
+         ====================================================================== -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <!-- Tab 1 Header: Kompakte Datumsnavigation -->
+        <div id="topbarDiary" class="topbar-date-nav">
+          <button id="prevDayBtn" class="icon-btn icon-btn-muted tap" type="button" aria-label="Vorheriger Tag">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button id="openDateSheetBtn" class="date-trigger tap" type="button" aria-label="Datum oder Ansicht wählen">
+            <span id="topbarDateLabel">Heute</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-tertiary);"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button id="nextDayBtn" class="icon-btn icon-btn-muted tap" type="button" aria-label="Nächster Tag">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <!-- Tab 2 Header: Titel -->
+        <div id="topbarStats" class="topbar-title hidden">Auswertung</div>
+
+        <!-- Ein einziges dezentes Menü-Icon rechts -->
+        <button id="openMenuBtn" class="icon-btn tap" type="button" aria-label="Menü öffnen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         HAUPTINHALT
+         ====================================================================== -->
+    <main class="app-content">
+      <!-- TAB 1: EINTRÄGE -->
+      <section id="viewDiary" aria-label="Einträge">
+        <!-- Kompakte Tages-Karte (Tippen öffnet EU-Nährwert-Details) -->
+        <button id="daySummaryCard" class="card day-card tap" type="button" aria-label="Vollständige Tagesnährwerte anzeigen"></button>
+
+        <!-- Chronologische Liste der Mahlzeiten -->
+        <div id="mealListContainer"></div>
+      </section>
+
+      <!-- TAB 2: AUSWERTUNG -->
+      <section id="viewStats" class="hidden" aria-label="Auswertung">
+        <div id="statsPeriodTabs" class="segmented" role="tablist" aria-label="Zeitraum">
+          <button class="segmented-btn" type="button" data-period="day">Tag</button>
+          <button class="segmented-btn active" type="button" data-period="week">Woche</button>
+          <button class="segmented-btn" type="button" data-period="month">Monat</button>
+          <button class="segmented-btn" type="button" data-period="year">Jahr</button>
+          <button class="segmented-btn" type="button" data-period="all">Gesamt</button>
+        </div>
+
+        <div id="statsPeriodNav" class="period-nav-row">
+          <button id="statsPrevBtn" class="icon-btn icon-btn-muted tap" type="button" aria-label="Vorheriger Zeitraum">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="period-label-box">
+            <div id="statsPeriodTitle" class="period-label-main">–</div>
+            <div id="statsPeriodSub" class="period-label-sub num">–</div>
+          </div>
+          <button id="statsNextBtn" class="icon-btn icon-btn-muted tap" type="button" aria-label="Nächster Zeitraum">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <!-- Kennzahlen & Makro-Verteilung -->
+        <div id="statsSummaryCard" class="card stats-card"></div>
+
+        <!-- Interaktives SVG-Balkendiagramm -->
+        <div class="card stats-card">
+          <div id="chartMetricPills" class="pills-scroll" role="tablist" aria-label="Nährwert wählen">
+            <button class="pill-btn active" type="button" data-metric="kcal">kcal</button>
+            <button class="pill-btn" type="button" data-metric="protein">Eiweiß</button>
+            <button class="pill-btn" type="button" data-metric="carbs">KH</button>
+            <button class="pill-btn" type="button" data-metric="fat">Fett</button>
+            <button class="pill-btn" type="button" data-metric="sugar">Zucker</button>
+            <button class="pill-btn" type="button" data-metric="fiber">Ballaststoffe</button>
+            <button class="pill-btn" type="button" data-metric="salt">Salz</button>
+          </div>
+          <div id="chartReadout" class="chart-readout">
+            <span class="chart-readout-label">–</span>
+            <span class="chart-readout-val num"></span>
+          </div>
+          <div id="chartCanvas"></div>
+        </div>
+
+        <!-- Aufklappbares Akkordeon: Alle EU-Nährwerte -->
+        <div id="euAccordion" class="card accordion-card">
+          <button id="euAccordionBtn" class="accordion-trigger tap" type="button" aria-expanded="false">
+            <span>Alle Nährwerte im Detail</span>
+            <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="euAccordionBody" class="accordion-body hidden"></div>
+        </div>
+
+        <!-- Zutaten-Häufigkeit -->
+        <div class="card stats-card">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:0.875rem; font-weight:600;">Zutaten-Häufigkeit</span>
+            <span id="ingTotalCount" style="font-size:0.75rem; color:var(--text-tertiary);" class="num"></span>
+          </div>
+          <div id="ingSearchWrap" class="hidden" style="margin-bottom:10px;">
+            <input id="ingSearchInput" class="input" type="search" placeholder="Zutat suchen…" aria-label="Zutat suchen" style="min-height:40px; font-size:0.875rem;" />
+          </div>
+          <div id="ingStatsList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         FESTE BOTTOM NAVIGATION BAR (GENAU 3 ELEMENTE)
+         ====================================================================== -->
+    <nav class="bottombar" aria-label="Hauptnavigation">
+      <div class="bottombar-inner">
+        <button id="navDiaryBtn" class="nav-tab active tap" type="button" data-tab="diary">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <line x1="8" y1="9" x2="16" y2="9"></line>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="12" y2="17"></line>
+          </svg>
+          <span>Einträge</span>
+        </button>
+
+        <button id="fabAddMealBtn" class="fab-add tap" type="button" aria-label="Mahlzeit hinzufügen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <button id="navStatsBtn" class="nav-tab tap" type="button" data-tab="stats">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" y1="19" x2="6" y2="11"></line>
+            <line x1="12" y1="19" x2="12" y2="6"></line>
+            <line x1="18" y1="19" x2="18" y2="14"></line>
+          </svg>
+          <span>Auswertung</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 1: DATUM & ANSICHT WÄHLEN
+       ======================================================================== -->
+  <div id="sheetDate" class="sheet-layer" role="dialog" aria-modal="true" aria-labelledby="sheetDateTitle">
+    <div class="sheet-backdrop" data-close-sheet="date"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetDateTitle" class="sheet-title">Ansicht &amp; Datum</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="date" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="sheet-body" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="segmented">
+          <button id="dateModeDayBtn" class="segmented-btn active" type="button">Einzelner Tag</button>
+          <button id="dateModeAllBtn" class="segmented-btn" type="button">Alle Tage</button>
+        </div>
+        <div id="datePickerField" class="field">
+          <label class="field-label" for="sheetDateInput">Datum auswählen</label>
+          <input id="sheetDateInput" class="input num" type="date" />
+        </div>
+        <button id="sheetJumpTodayBtn" class="btn btn-secondary btn-full tap" type="button">Zu Heute springen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 2: TAGES-NÄHRWERTE IM DETAIL (EU-VOLLANSICHT)
+       ======================================================================== -->
+  <div id="sheetDayDetail" class="sheet-layer" role="dialog" aria-modal="true" aria-labelledby="sheetDayDetailTitle">
+    <div class="sheet-backdrop" data-close-sheet="dayDetail"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetDayDetailTitle" class="sheet-title">Tageswerte</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="dayDetail" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="dayDetailBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 3: MAHLZEIT DETAIL (EINSEHEN, DUPLIZIEREN, BEARBEITEN, LÖSCHEN)
+       ======================================================================== -->
+  <div id="sheetMealDetail" class="sheet-layer" role="dialog" aria-modal="true" aria-labelledby="sheetMealDetailTitle">
+    <div class="sheet-backdrop" data-close-sheet="mealDetail"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetMealDetailTitle" class="sheet-title">Mahlzeit</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="mealDetail" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="mealDetailBody" class="sheet-body"></div>
+      <div class="sheet-footer" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div class="grid-2">
+          <button id="detailEditMealBtn" class="btn btn-primary tap" type="button">Bearbeiten</button>
+          <button id="detailDuplicateBtn" class="btn btn-secondary tap" type="button">Auf Jetzt duplizieren</button>
+        </div>
+        <button id="detailDeleteBtn" class="btn btn-danger btn-full tap" type="button">Eintrag löschen</button>
+        <div id="detailDeleteConfirm" class="inline-confirm hidden">
+          <span>Diesen Eintrag wirklich löschen?</span>
+          <div class="inline-confirm-actions">
+            <button id="detailConfirmDelBtn" class="btn btn-danger btn-sm tap" type="button" style="flex:1;">Ja, löschen</button>
+            <button id="detailCancelDelBtn" class="btn btn-secondary btn-sm tap" type="button" style="flex:1;">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 4: MAHLZEIT HINZUFÜGEN / BEARBEITEN
+       ======================================================================== -->
+  <div id="sheetMealBuilder" class="sheet-layer z-2" role="dialog" aria-modal="true" aria-labelledby="sheetMealBuilderTitle">
+    <div class="sheet-backdrop" data-close-sheet="mealBuilder"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetMealBuilderTitle" class="sheet-title">Mahlzeit erfassen</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="mealBuilder" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div id="mealBuilderError" class="inline-error hidden"></div>
+
+        <!-- Datum & Uhrzeit -->
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field">
+            <label class="field-label" for="mbDate">Datum</label>
+            <input id="mbDate" class="input num" type="date" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="mbTime">Uhrzeit</label>
+            <input id="mbTime" class="input num" type="time" />
+          </div>
+        </div>
+
+        <!-- Optionale Bezeichnung -->
+        <div class="field" style="margin-bottom:16px;">
+          <label class="field-label" for="mbTitle">Bezeichnung (optional)</label>
+          <input id="mbTitle" class="input" type="text" placeholder="z. B. Frühstück, Mittagessen…" />
+        </div>
+
+        <!-- Position hinzufügen -->
+        <div class="builder-box">
+          <div class="field-label" style="margin-bottom:8px;">Position hinzufügen</div>
+          <div class="segmented">
+            <button id="mbModeProdBtn" class="segmented-btn active" type="button">Produkt</button>
+            <button id="mbModeRawBtn" class="segmented-btn" type="button">Rohwerte</button>
+          </div>
+
+          <!-- Modus: Produkt -->
+          <div id="mbProdArea">
+            <div id="mbProdSearchWrap">
+              <div class="search-add-row">
+                <input id="mbProdSearch" class="input" type="search" placeholder="Produkt suchen…" autocomplete="off" style="min-height:40px; font-size:0.875rem;" />
+                <button id="mbNewProdBtn" class="btn btn-outline btn-sm tap" type="button" style="min-height:40px;">+ Neu</button>
+              </div>
+              <div id="mbProdPickerList" class="picker-list"></div>
+            </div>
+
+            <!-- Ausgewähltes Produkt konfigurieren -->
+            <div id="mbSelectedProdBox" class="selected-prod-card hidden">
+              <div class="selected-prod-head">
+                <div style="min-width:0;">
+                  <div id="mbSelProdName" style="font-size:0.9rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+                  <div id="mbSelProdInfo" class="num" style="font-size:0.74rem; color:var(--text-secondary);"></div>
+                </div>
+                <button id="mbChangeProdBtn" class="btn btn-secondary btn-sm tap" type="button">Ändern</button>
+              </div>
+
+              <div class="segmented">
+                <button id="mbQtyModePortion" class="segmented-btn active" type="button">Portionen</button>
+                <button id="mbQtyModeAbs" class="segmented-btn" type="button">Absolut (g)</button>
+              </div>
+
+              <div class="stepper-row">
+                <button id="mbStepMinus" class="stepper-btn tap" type="button" aria-label="Weniger">−</button>
+                <input id="mbQtyInput" class="input stepper-input num" type="text" inputmode="decimal" value="1" aria-label="Menge" />
+                <button id="mbStepPlus" class="stepper-btn tap" type="button" aria-label="Mehr">+</button>
+              </div>
+
+              <div id="mbSelProdPreview" class="pos-preview-bar num"></div>
+              <button id="mbAddProdPosBtn" class="btn btn-primary btn-full tap" type="button">Position hinzufügen</button>
+            </div>
+          </div>
+
+          <!-- Modus: Rohwerte -->
+          <div id="mbRawArea" class="hidden" style="margin-top:10px;">
+            <div class="field" style="margin-bottom:10px;">
+              <label class="field-label" for="rawName">Bezeichnung (optional)</label>
+              <input id="rawName" class="input" type="text" placeholder="z. B. Kaffee, Gericht…" style="min-height:40px; font-size:0.875rem;" />
+            </div>
+
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="field">
+                <label class="field-label" for="rawKcal">Kalorien (kcal)</label>
+                <input id="rawKcal" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rawProtein">Eiweiß (g)</label>
+                <input id="rawProtein" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rawCarbs">Kohlenhydrate (g)</label>
+                <input id="rawCarbs" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rawFat">Fett (g)</label>
+                <input id="rawFat" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+              </div>
+            </div>
+
+            <button id="rawExtraToggleBtn" class="raw-extra-toggle tap" type="button" aria-expanded="false">
+              <span>Weitere Nährwerte &amp; Zutaten</span>
+              <svg id="rawExtraChev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+
+            <div id="rawExtraPanel" class="raw-extra-panel hidden">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label" for="rawKj">Energie (kJ)</label>
+                  <input id="rawKj" class="input num" type="text" inputmode="decimal" placeholder="auto" style="min-height:40px;" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rawSatFat">Gesättigte FS (g)</label>
+                  <input id="rawSatFat" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rawSugar">Zucker (g)</label>
+                  <input id="rawSugar" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rawFiber">Ballaststoffe (g)</label>
+                  <input id="rawFiber" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rawSalt">Salz (g)</label>
+                  <input id="rawSalt" class="input num" type="text" inputmode="decimal" placeholder="0" style="min-height:40px;" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rawIngredients">Zutaten (kommagetrennt)</label>
+                <textarea id="rawIngredients" class="textarea" placeholder="z. B. Tomaten, Olivenöl, Basilikum"></textarea>
+              </div>
+            </div>
+
+            <button id="mbAddRawPosBtn" class="btn btn-primary btn-full tap" type="button" style="margin-top:12px;">Position hinzufügen</button>
+          </div>
+        </div>
+
+        <!-- Liste der hinzugefügten Positionen -->
+        <div id="mbPositionsSection" class="hidden">
+          <div class="field-label" style="margin-bottom:8px;">Positionen dieser Mahlzeit</div>
+          <div id="mbPositionsList" class="pos-list"></div>
+        </div>
+      </div>
+
+      <!-- Fixierter Footer mit Live-Summe & Speichern -->
+      <div class="sheet-footer">
+        <div class="num" style="min-width:0;">
+          <div id="mbTotalKcal" style="font-size:1.05rem; font-weight:600; line-height:1.15;">0 kcal</div>
+          <div id="mbTotalMacros" style="font-size:0.74rem; color:var(--text-secondary);">0 g E · 0 g KH · 0 g F</div>
+        </div>
+        <button id="mbSaveBtn" class="btn btn-primary tap" type="button" style="min-width:120px;">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 5: MENÜ (SEKUNDÄRE FUNKTIONEN)
+       ======================================================================== -->
+  <div id="sheetMenu" class="sheet-layer" role="dialog" aria-modal="true" aria-labelledby="sheetMenuTitle">
+    <div class="sheet-backdrop" data-close-sheet="menu"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetMenuTitle" class="sheet-title">Menü</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="menu" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="menu-group">
+          <button id="menuProductsBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              </span>
+              <span class="menu-label">Produkte verwalten</span>
+            </span>
+            <span class="menu-right">
+              <span id="menuProductsCount" class="count-badge num">0</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </button>
+
+          <button id="menuGoalsBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+              </span>
+              <span class="menu-label">Tagesziele</span>
+            </span>
+            <span class="menu-right">
+              <span id="menuGoalsSummary" class="num">Aus</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </button>
+
+          <button id="menuExportBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </span>
+              <span class="menu-label">Export &amp; Backup</span>
+            </span>
+            <span class="menu-right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Darstellung direkt im Menü -->
+        <div class="menu-group">
+          <div class="menu-theme-row">
+            <span class="field-label">Darstellung</span>
+            <div id="themeSwitch" class="segmented">
+              <button class="segmented-btn" type="button" data-theme-val="system">System</button>
+              <button class="segmented-btn" type="button" data-theme-val="light">Hell</button>
+              <button class="segmented-btn" type="button" data-theme-val="dark">Dunkel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alle Daten löschen -->
+        <div class="menu-group" style="margin-top:20px; margin-bottom:0;">
+          <button id="menuResetBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-icon" style="color:var(--c-danger);">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+              </span>
+              <span class="menu-label" style="color:var(--c-danger);">Alle Daten löschen</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="menuResetConfirm" class="inline-confirm hidden">
+          <span>Wirklich alle Produkte, Mahlzeiten und Ziele unwiderruflich löschen?</span>
+          <div class="inline-confirm-actions">
+            <button id="confirmResetAllBtn" class="btn btn-danger btn-sm tap" type="button" style="flex:1;">Alles löschen</button>
+            <button id="cancelResetAllBtn" class="btn btn-secondary btn-sm tap" type="button" style="flex:1;">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 6: PRODUKTE VERWALTEN (DATENBANK)
+       ======================================================================== -->
+  <div id="sheetProducts" class="sheet-layer z-2" role="dialog" aria-modal="true" aria-labelledby="sheetProductsTitle">
+    <div class="sheet-backdrop" data-close-sheet="products"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetProductsTitle" class="sheet-title">Produkte</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="products" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="productsSearchInput" class="input" type="search" placeholder="Produkte durchsuchen…" style="min-height:42px; font-size:0.875rem;" />
+          <button id="addProductDbBtn" class="btn btn-primary btn-sm tap" type="button" style="min-height:42px;">+ Neu</button>
+        </div>
+        <div id="productsDbList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 7: PRODUKT ANLEGEN / BEARBEITEN (EU-NÄHRWERTTABELLE)
+       ======================================================================== -->
+  <div id="sheetProductForm" class="sheet-layer z-3" role="dialog" aria-modal="true" aria-labelledby="sheetProductFormTitle">
+    <div class="sheet-backdrop" data-close-sheet="productForm"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetProductFormTitle" class="sheet-title">Neues Produkt</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="productForm" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div id="prodFormError" class="inline-error hidden"></div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label class="field-label" for="pfName">Produktname *</label>
+          <input id="pfName" class="input" type="text" placeholder="z. B. Haferflocken" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field">
+            <label class="field-label">Bezugseinheit</label>
+            <div class="segmented">
+              <button id="pfUnitG" class="segmented-btn active" type="button">g</button>
+              <button id="pfUnitMl" class="segmented-btn" type="button">ml</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="pfPortionSize">Standard-Portion *</label>
+            <input id="pfPortionSize" class="input num" type="text" inputmode="decimal" placeholder="z. B. 30" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:16px;">
+          <label class="field-label" for="pfPortionName">Portionsname (optional)</label>
+          <input id="pfPortionName" class="input" type="text" placeholder="z. B. 1 Scheibe, 1 Becher" />
+        </div>
+
+        <div class="field-label" style="margin-bottom:6px;">
+          Nährwerte pro 100 <span id="pfUnitText">g</span> (EU-Standard)
+        </div>
+        <div class="eu-form-table" style="margin-bottom:16px;">
+          <div class="eu-form-row">
+            <span class="eu-form-label">Energie</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfKcal" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">kcal</span>
+            </div>
+          </div>
+          <div class="eu-form-row sub">
+            <span class="eu-form-label">Energie (auto)</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfKj" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">kJ</span>
+            </div>
+          </div>
+          <div class="eu-form-row">
+            <span class="eu-form-label">Fett</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfFat" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+          <div class="eu-form-row sub">
+            <span class="eu-form-label">davon gesättigte FS</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfSatFat" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+          <div class="eu-form-row">
+            <span class="eu-form-label">Kohlenhydrate</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfCarbs" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+          <div class="eu-form-row sub">
+            <span class="eu-form-label">davon Zucker</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfSugar" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+          <div class="eu-form-row">
+            <span class="eu-form-label">Ballaststoffe</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfFiber" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+          <div class="eu-form-row">
+            <span class="eu-form-label">Eiweiß</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfProtein" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+          <div class="eu-form-row">
+            <span class="eu-form-label">Salz</span>
+            <div class="eu-form-input-wrap">
+              <input id="pfSalt" class="eu-form-input num" type="text" inputmode="decimal" placeholder="0" />
+              <span class="eu-form-unit">g</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="pfIngredients">Zutatenliste (kommagetrennt, optional)</label>
+          <textarea id="pfIngredients" class="textarea" placeholder="z. B. Vollkornhaferflocken, Wasser, Meersalz"></textarea>
+          <div id="pfIngChips" class="chip-list"></div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button class="btn btn-secondary tap" type="button" data-close-sheet="productForm">Abbrechen</button>
+        <button id="pfSaveBtn" class="btn btn-primary tap" type="button" style="flex:1;">Produkt speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 8: TAGESZIELE
+       ======================================================================== -->
+  <div id="sheetGoals" class="sheet-layer z-2" role="dialog" aria-modal="true" aria-labelledby="sheetGoalsTitle">
+    <div class="sheet-backdrop" data-close-sheet="goals"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetGoalsTitle" class="sheet-title">Tagesziele</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="goals" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p style="font-size:0.8125rem; color:var(--text-secondary); margin-bottom:14px;">
+          Optional. Erst wenn ein Wert eingetragen ist, erscheinen Fortschrittsbalken und Ziellinien.
+        </p>
+        <div class="grid-2" style="gap:12px;">
+          <div class="field">
+            <label class="field-label" for="goalKcal">Kalorien (kcal)</label>
+            <input id="goalKcal" class="input num" type="text" inputmode="decimal" placeholder="–" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="goalProtein">Eiweiß (g)</label>
+            <input id="goalProtein" class="input num" type="text" inputmode="decimal" placeholder="–" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="goalCarbs">Kohlenhydrate (g)</label>
+            <input id="goalCarbs" class="input num" type="text" inputmode="decimal" placeholder="–" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="goalFat">Fett (g)</label>
+            <input id="goalFat" class="input num" type="text" inputmode="decimal" placeholder="–" />
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button id="clearGoalsBtn" class="btn btn-secondary tap" type="button">Leeren</button>
+        <button id="saveGoalsBtn" class="btn btn-primary tap" type="button" style="flex:1;">Ziele speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET 9: EXPORT & BACKUP
+       ======================================================================== -->
+  <div id="sheetExport" class="sheet-layer z-2" role="dialog" aria-modal="true" aria-labelledby="sheetExportTitle">
+    <div class="sheet-backdrop" data-close-sheet="export"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle-area"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="sheetExportTitle" class="sheet-title">Export &amp; Backup</h2>
+        <button class="icon-btn icon-btn-muted tap" type="button" data-close-sheet="export" aria-label="Schließen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:14px;">
+          Alle Daten werden lokal auf diesem Gerät gespeichert. CSV-Dateien nutzen UTF-8 mit BOM und Semikolon für Excel &amp; Numbers.
+        </p>
+
+        <div id="importErrorBox" class="inline-error hidden"></div>
+
+        <div class="menu-group">
+          <button id="expMealsCsvBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-label">CSV: Mahlzeiten</span>
+            </span>
+            <span class="menu-right">Herunterladen</span>
+          </button>
+          <button id="expIngCsvBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-label">CSV: Zutaten-Häufigkeit</span>
+            </span>
+            <span class="menu-right">Herunterladen</span>
+          </button>
+        </div>
+
+        <div class="menu-group" style="margin-bottom:0;">
+          <button id="expJsonBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-label">JSON-Backup speichern</span>
+            </span>
+            <span class="menu-right">Export</span>
+          </button>
+          <button id="impJsonBtn" class="menu-row tap" type="button">
+            <span class="menu-row-left">
+              <span class="menu-label">JSON-Backup wiederherstellen</span>
+            </span>
+            <span class="menu-right">Import</span>
+          </button>
+          <input id="impJsonInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT — STATE, LOGIK, CHARTS, SHEETS, EXPORT
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. KONSTANTEN & HILFSFUNKTIONEN
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY = 'naehrwert_minimal_v1';
+      const NUTRIENT_KEYS = ['kcal', 'kj', 'fat', 'satFat', 'carbs', 'sugar', 'fiber', 'protein', 'salt'];
+
+      const METRIC_CFG = {
+        kcal:    { label: 'Kalorien',      unit: 'kcal', dec: 0, color: 'var(--c-kcal)',    goalKey: 'kcal' },
+        protein: { label: 'Eiweiß',        unit: 'g',    dec: 1, color: 'var(--c-protein)', goalKey: 'protein' },
+        carbs:   { label: 'Kohlenhydrate', unit: 'g',    dec: 1, color: 'var(--c-carbs)',   goalKey: 'carbs' },
+        fat:     { label: 'Fett',          unit: 'g',    dec: 1, color: 'var(--c-fat)',     goalKey: 'fat' },
+        sugar:   { label: 'Zucker',        unit: 'g',    dec: 1, color: 'var(--c-carbs)',   goalKey: null },
+        fiber:   { label: 'Ballaststoffe', unit: 'g',    dec: 1, color: 'var(--c-fiber)',   goalKey: null },
+        salt:    { label: 'Salz',          unit: 'g',    dec: 1, color: 'var(--c-salt)',    goalKey: null }
+      };
+
+      const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+      const DAY_SHORT   = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+      function round(val, dec = 1) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return 0;
+        const f = Math.pow(10, dec);
+        return Math.round((n + Number.EPSILON) * f) / f;
+      }
+
+      function parseNum(str) {
+        if (typeof str === 'number') return Number.isFinite(str) && str >= 0 ? str : 0;
+        if (!str) return 0;
+        const cleaned = String(str).trim().replace(/\s+/g, '').replace(',', '.');
+        const n = parseFloat(cleaned);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+
+      function parseOptionalNum(str) {
+        if (str === null || str === undefined) return null;
+        const t = String(str).trim();
+        if (!t) return null;
+        const n = parseFloat(t.replace(',', '.'));
+        return Number.isFinite(n) && n > 0 ? round(n, 1) : null;
+      }
+
+      function fmt(val, dec = 1) {
+        const n = round(val, dec);
+        return n.toLocaleString('de-DE', {
+          minimumFractionDigits: dec === 0 ? 0 : (n % 1 === 0 ? 0 : dec),
+          maximumFractionDigits: dec
+        });
+      }
+
+      function fmtCsvNum(val, dec = 1) {
+        return String(round(val, dec)).replace('.', ',');
+      }
+
+      function kcalToKj(kcal) {
+        return Math.round(parseNum(kcal) * 4.184);
+      }
+
+      function emptyNutrients() {
+        return { kcal: 0, kj: 0, fat: 0, satFat: 0, carbs: 0, sugar: 0, fiber: 0, protein: 0, salt: 0 };
+      }
+
+      function normalizeNutrients(n) {
+        const kcal = round(n.kcal, 0);
+        const kj = (n.kj !== undefined && n.kj !== null && Number(n.kj) > 0)
+          ? round(n.kj, 0)
+          : kcalToKj(kcal);
+        return {
+          kcal,
+          kj,
+          fat:     round(n.fat, 1),
+          satFat:  round(n.satFat, 1),
+          carbs:   round(n.carbs, 1),
+          sugar:   round(n.sugar, 1),
+          fiber:   round(n.fiber, 1),
+          protein: round(n.protein, 1),
+          salt:    round(n.salt, 1)
+        };
+      }
+
+      function sumNutrients(list) {
+        const acc = emptyNutrients();
+        for (const n of list) {
+          if (!n) continue;
+          for (const k of NUTRIENT_KEYS) {
+            acc[k] += Number(n[k]) || 0;
+          }
+        }
+        return normalizeNutrients(acc);
+      }
+
+      function scalePer100(per100, amount) {
+        const f = (Number(amount) || 0) / 100;
+        const out = emptyNutrients();
+        for (const k of NUTRIENT_KEYS) {
+          out[k] = (Number(per100[k]) || 0) * f;
+        }
+        return normalizeNutrients(out);
+      }
+
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* Lokale Datums-Utilities */
+      function toLocalDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function toLocalTimeStr(d) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function parseLocalDate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseLocalDate(dateStr);
+        d.setDate(d.getDate() + delta);
+        return toLocalDateStr(d);
+      }
+
+      function formatDateDE(dateStr) {
+        const d = parseLocalDate(dateStr);
+        return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+      }
+
+      function formatFriendlyDate(dateStr) {
+        const today = toLocalDateStr(new Date());
+        if (dateStr === today) return 'Heute';
+        if (dateStr === addDays(today, -1)) return 'Gestern';
+        if (dateStr === addDays(today, 1)) return 'Morgen';
+        const d = parseLocalDate(dateStr);
+        const y = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+        return `${DAY_SHORT[d.getDay()]}, ${d.getDate()}. ${MONTH_SHORT[d.getMonth()]}${y}`;
+      }
+
+      function getMonday(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = d.getDay();
+        d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+        return d;
+      }
+
+      function getIsoWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      }
+
+      /* Zutaten-Normalisierung (kommagetrennt, bereinigt & innerhalb eines Produkts dedupliziert) */
+      function parseIngredients(raw) {
+        if (!raw || typeof raw !== 'string') return [];
+        const seen = new Set();
+        const result = [];
+        for (let part of raw.split(/[,;\n]+/)) {
+          part = part
+            .replace(/\(\s*\d+(?:[.,]\d+)?\s*%?\s*\)/g, '')
+            .replace(/\b\d+(?:[.,]\d+)?\s*%/g, '')
+            .replace(/[*†]+/g, '')
+            .replace(/^[\s\-–•.:]+|[\s\-–•.:]+$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!part || part.length < 2) continue;
+          const key = part.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            result.push(part.charAt(0).toUpperCase() + part.slice(1));
+          }
+        }
+        return result;
+      }
+
+      /* ----------------------------------------------------------------------
+         2. STATE & PERSISTENZ (KOMPLETT LEER BEIM ERSTEN START)
+         ---------------------------------------------------------------------- */
+      function createEmptyState() {
+        return {
+          version: 1,
+          theme: 'system',
+          goals: { kcal: null, protein: null, carbs: null, fat: null },
+          products: [],
+          meals: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyState();
+          const p = JSON.parse(raw);
+          return {
+            version: 1,
+            theme: ['system', 'light', 'dark'].includes(p.theme) ? p.theme : 'system',
+            goals: Object.assign({ kcal: null, protein: null, carbs: null, fat: null }, p.goals || {}),
+            products: Array.isArray(p.products) ? p.products : [],
+            meals: Array.isArray(p.meals) ? p.meals : []
+          };
+        } catch (err) {
+          console.error('LocalStorage-Ladefehler:', err);
+          return createEmptyState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        } catch (err) {
+          console.error('LocalStorage-Speicherfehler:', err);
+          showToast('Speicherlimit erreicht');
+        }
+      }
+
+      let db = loadState();
+
+      // Flüchtiger UI-Zustand
+      const ui = {
+        activeTab: 'diary',          // 'diary' | 'stats'
+        diaryMode: 'day',            // 'day' | 'all'
+        diaryDate: toLocalDateStr(new Date()),
+
+        statsPeriod: 'week',         // 'day' | 'week' | 'month' | 'year' | 'all'
+        statsAnchor: new Date(),
+        statsMetric: 'kcal',
+        statsActiveBarIdx: null,
+        euAccordionOpen: false,
+        ingSearch: '',
+
+        openSheets: [],
+        viewingMealId: null,
+
+        // Mahlzeit-Builder
+        editingMealId: null,
+        mbMode: 'product',           // 'product' | 'raw'
+        mbSelectedProdId: null,
+        mbQtyMode: 'portion',        // 'portion' | 'abs'
+        mbRawKjManual: false,
+        mbPositions: [],
+
+        // Produkt-Formular
+        editingProductId: null,
+        pfUnit: 'g',
+        pfKjManual: false,
+        pfReturnToBuilder: false,
+        pendingProdDeleteId: null
+      };
+
+      /* ----------------------------------------------------------------------
+         3. THEME & TOAST
+         ---------------------------------------------------------------------- */
+      function applyTheme() {
+        const root = document.documentElement;
+        if (db.theme === 'dark') root.setAttribute('data-theme', 'dark');
+        else if (db.theme === 'light') root.setAttribute('data-theme', 'light');
+        else root.removeAttribute('data-theme');
+
+        document.querySelectorAll('#themeSwitch .segmented-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeVal === db.theme);
+        });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      /* ----------------------------------------------------------------------
+         4. BOTTOM SHEET MANAGER (STACK-FÄHIG + SWIPE-DOWN + ESC)
+         ---------------------------------------------------------------------- */
+      const SHEET_IDS = {
+        date: 'sheetDate',
+        dayDetail: 'sheetDayDetail',
+        mealDetail: 'sheetMealDetail',
+        mealBuilder: 'sheetMealBuilder',
+        menu: 'sheetMenu',
+        products: 'sheetProducts',
+        productForm: 'sheetProductForm',
+        goals: 'sheetGoals',
+        export: 'sheetExport'
+      };
+
+      function openSheet(name) {
+        const el = document.getElementById(SHEET_IDS[name]);
+        if (!el) return;
+        el.classList.add('open');
+        if (!ui.openSheets.includes(name)) ui.openSheets.push(name);
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSheet(name) {
+        const el = document.getElementById(SHEET_IDS[name]);
+        if (!el) return;
+        el.classList.remove('open');
+        ui.openSheets = ui.openSheets.filter(s => s !== name);
+        if (ui.openSheets.length === 0) document.body.style.overflow = '';
+      }
+
+      // Natürliches Herunterwischen am Drag-Handle zum Schließen
+      function enableSheetSwipeToDismiss() {
+        Object.entries(SHEET_IDS).forEach(([name, id]) => {
+          const layer = document.getElementById(id);
+          const panel = layer.querySelector('.sheet-panel');
+          const handle = layer.querySelector('.sheet-handle-area');
+          let startY = 0;
+          let deltaY = 0;
+          let dragging = false;
+
+          handle.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            startY = e.touches[0].clientY;
+            deltaY = 0;
+            dragging = true;
+            panel.style.transition = 'none';
+          }, { passive: true });
+
+          handle.addEventListener('touchmove', (e) => {
+            if (!dragging) return;
+            deltaY = Math.max(0, e.touches[0].clientY - startY);
+            panel.style.transform = `translateY(${deltaY}px)`;
+          }, { passive: true });
+
+          const finishDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            panel.style.transition = '';
+            panel.style.transform = '';
+            if (deltaY > 75) closeSheet(name);
+          };
+
+          handle.addEventListener('touchend', finishDrag);
+          handle.addEventListener('touchcancel', finishDrag);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. RENDER: TAB 1 (EINTRÄGE)
+         ---------------------------------------------------------------------- */
+      function renderDiary() {
+        const isDay = ui.diaryMode === 'day';
+
+        // Topbar aktualisieren
+        document.getElementById('prevDayBtn').classList.toggle('hidden', !isDay);
+        document.getElementById('nextDayBtn').classList.toggle('hidden', !isDay);
+        document.getElementById('topbarDateLabel').textContent = isDay
+          ? formatFriendlyDate(ui.diaryDate)
+          : 'Alle Tage';
+
+        const card = document.getElementById('daySummaryCard');
+        card.classList.toggle('hidden', !isDay);
+
+        if (isDay) {
+          const meals = db.meals
+            .filter(m => m.date === ui.diaryDate)
+            .sort((a, b) => a.time.localeCompare(b.time));
+          renderDayCard(meals);
+          renderDayMeals(meals);
+        } else {
+          renderAllDaysMeals();
+        }
+      }
+
+      function renderDayCard(meals) {
+        const t = sumNutrients(meals.map(m => m.totals));
+        const g = db.goals;
+
+        const kcalGoalHtml = g.kcal
+          ? `<span class="day-kcal-goal num">/ ${fmt(g.kcal, 0)}</span>`
+          : '';
+        const kcalBarHtml = g.kcal
+          ? `<div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, (t.kcal / g.kcal) * 100)}%; background:${t.kcal > g.kcal ? 'var(--c-danger)' : 'var(--c-kcal)'};"></div></div>`
+          : '';
+
+        function macroCol(label, val, goal, dotClass, color) {
+          const goalSpan = goal ? `<span class="macro-col-goal">/ ${fmt(goal, 0)}</span>` : '';
+          const bar = goal
+            ? `<div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${Math.min(100, (val / goal) * 100)}%; background:${val > goal ? 'var(--c-danger)' : color};"></div></div>`
+            : '';
+          return `
+            <div>
+              <div class="macro-col-label"><span class="macro-dot ${dotClass}"></span>${label}</div>
+              <div class="macro-col-val num">${fmt(val, 1)} g${goalSpan}</div>
+              ${bar}
+            </div>
+          `;
+        }
+
+        document.getElementById('daySummaryCard').innerHTML = `
+          <div class="day-card-top">
+            <div class="day-kcal-wrap">
+              <span class="day-kcal-num num">${fmt(t.kcal, 0)}</span>
+              <span class="day-kcal-unit">kcal</span>
+              ${kcalGoalHtml}
+            </div>
+            <span class="day-detail-hint">
+              Details
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </div>
+          ${kcalBarHtml}
+          <div class="day-macros">
+            ${macroCol('Eiweiß', t.protein, g.protein, 'dot-p', 'var(--c-protein)')}
+            ${macroCol('Kohlenhydr.', t.carbs, g.carbs, 'dot-c', 'var(--c-carbs)')}
+            ${macroCol('Fett', t.fat, g.fat, 'dot-f', 'var(--c-fat)')}
+          </div>
+        `;
+      }
+
+      function getMealDisplayTitle(meal) {
+        if (meal.title && meal.title.trim()) return meal.title.trim();
+        if (meal.positions && meal.positions.length > 0) {
+          const names = meal.positions.map(p => p.name).filter(Boolean);
+          if (names.length > 0) return names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '');
+        }
+        return 'Mahlzeit';
+      }
+
+      function buildMealRow(meal) {
+        const title = getMealDisplayTitle(meal);
+        const t = meal.totals;
+        return `
+          <button class="meal-row" type="button" data-open-meal="${meal.id}">
+            <div class="meal-row-left">
+              <div class="meal-row-title-line">
+                <span class="meal-row-name">${escapeHtml(title)}</span>
+                <span class="meal-row-time num">${escapeHtml(meal.time)}</span>
+              </div>
+              <div class="meal-row-macros num">${fmt(t.protein, 1)}g E · ${fmt(t.carbs, 1)}g KH · ${fmt(t.fat, 1)}g F</div>
+            </div>
+            <div class="meal-row-kcal num">${fmt(t.kcal, 0)}<span>kcal</span></div>
+          </button>
+        `;
+      }
+
+      function renderDayMeals(meals) {
+        const container = document.getElementById('mealListContainer');
+        if (meals.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </div>
+              <div class="empty-title">Keine Einträge</div>
+              <div class="empty-sub">Tippe unten auf +, um eine Mahlzeit für ${escapeHtml(formatFriendlyDate(ui.diaryDate))} zu erfassen.</div>
+            </div>
+          `;
+          return;
+        }
+        container.innerHTML = `<div class="meal-list">${meals.map(buildMealRow).join('')}</div>`;
+      }
+
+      function renderAllDaysMeals() {
+        const container = document.getElementById('mealListContainer');
+        if (db.meals.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </div>
+              <div class="empty-title">Noch keine Mahlzeiten</div>
+              <div class="empty-sub">Tippe unten auf +, um deinen ersten Eintrag hinzuzufügen.</div>
+            </div>
+          `;
+          return;
+        }
+
+        const groups = new Map();
+        for (const m of db.meals) {
+          if (!groups.has(m.date)) groups.set(m.date, []);
+          groups.get(m.date).push(m);
+        }
+
+        const dates = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a));
+        container.innerHTML = dates.map(d => {
+          const list = groups.get(d).sort((a, b) => a.time.localeCompare(b.time));
+          const sum = sumNutrients(list.map(m => m.totals));
+          return `
+            <div class="meal-group">
+              <div class="section-heading">
+                <span>${escapeHtml(formatFriendlyDate(d))}</span>
+                <span class="num">${fmt(sum.kcal, 0)} kcal</span>
+              </div>
+              <div class="meal-list">${list.map(buildMealRow).join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* Tages-Nährwerte Detail-Sheet */
+      function openDayDetailSheet() {
+        const meals = db.meals.filter(m => m.date === ui.diaryDate);
+        const t = sumNutrients(meals.map(m => m.totals));
+        document.getElementById('sheetDayDetailTitle').textContent = `Tageswerte · ${formatFriendlyDate(ui.diaryDate)}`;
+
+        document.getElementById('dayDetailBody').innerHTML = `
+          <table class="eu-detail-table num" style="margin-top:0;">
+            <tbody>
+              <tr><td>Energie</td><td><strong>${fmt(t.kcal, 0)} kcal</strong></td></tr>
+              <tr class="sub"><td>Energie in kJ</td><td>${fmt(t.kj, 0)} kJ</td></tr>
+              <tr><td>Fett</td><td>${fmt(t.fat, 1)} g</td></tr>
+              <tr class="sub"><td>davon gesättigte Fettsäuren</td><td>${fmt(t.satFat, 1)} g</td></tr>
+              <tr><td>Kohlenhydrate</td><td>${fmt(t.carbs, 1)} g</td></tr>
+              <tr class="sub"><td>davon Zucker</td><td>${fmt(t.sugar, 1)} g</td></tr>
+              <tr><td>Ballaststoffe</td><td>${fmt(t.fiber, 1)} g</td></tr>
+              <tr><td>Eiweiß</td><td>${fmt(t.protein, 1)} g</td></tr>
+              <tr><td>Salz</td><td>${fmt(t.salt, 1)} g</td></tr>
+            </tbody>
+          </table>
+        `;
+        openSheet('dayDetail');
+      }
+
+      /* ----------------------------------------------------------------------
+         6. MAHLZEIT DETAIL SHEET
+         ---------------------------------------------------------------------- */
+      function openMealDetailSheet(mealId) {
+        const meal = db.meals.find(m => m.id === mealId);
+        if (!meal) return;
+        ui.viewingMealId = mealId;
+
+        document.getElementById('sheetMealDetailTitle').textContent = getMealDisplayTitle(meal);
+        document.getElementById('detailDeleteConfirm').classList.add('hidden');
+
+        const t = meal.totals;
+        const posHtml = (meal.positions || []).map(p => {
+          const qtyText = p.type === 'product'
+            ? (p.qtyMode === 'portion'
+                ? `${fmt(p.portions, 1)}× Portion (${fmt(p.amount, 1)} ${p.unit})`
+                : `${fmt(p.amount, 1)} ${p.unit}`)
+            : 'Rohwerte';
+          return `
+            <div class="pos-card">
+              <div class="pos-info">
+                <div class="pos-title">${escapeHtml(p.name || 'Position')}</div>
+                <div class="pos-sub num">${escapeHtml(qtyText)} · ${fmt(p.nutrients.protein, 1)}g E · ${fmt(p.nutrients.carbs, 1)}g KH · ${fmt(p.nutrients.fat, 1)}g F</div>
+              </div>
+              <div class="num" style="font-weight:600; font-size:0.875rem; white-space:nowrap;">${fmt(p.nutrients.kcal, 0)} kcal</div>
+            </div>
+          `;
+        }).join('');
+
+        const ings = meal.ingredients || [];
+        const ingHtml = ings.length > 0
+          ? `<div style="margin-top:16px;"><div class="field-label" style="margin-bottom:4px;">Zutaten</div><div class="chip-list">${ings.map(i => `<span class="chip">${escapeHtml(i)}</span>`).join('')}</div></div>`
+          : '';
+
+        document.getElementById('mealDetailBody').innerHTML = `
+          <div style="font-size:0.8125rem; color:var(--text-secondary); margin-bottom:14px;" class="num">
+            ${escapeHtml(formatDateDE(meal.date))} · ${escapeHtml(meal.time)} Uhr
+          </div>
+
+          <div class="pos-list" style="margin-bottom:16px;">${posHtml}</div>
+
+          <div class="field-label" style="margin-bottom:4px;">Nährwerte gesamt</div>
+          <table class="eu-detail-table num" style="margin-top:0;">
+            <tbody>
+              <tr><td>Energie</td><td><strong>${fmt(t.kcal, 0)} kcal</strong> (${fmt(t.kj, 0)} kJ)</td></tr>
+              <tr><td>Eiweiß</td><td>${fmt(t.protein, 1)} g</td></tr>
+              <tr><td>Kohlenhydrate</td><td>${fmt(t.carbs, 1)} g</td></tr>
+              <tr class="sub"><td>davon Zucker</td><td>${fmt(t.sugar, 1)} g</td></tr>
+              <tr><td>Fett</td><td>${fmt(t.fat, 1)} g</td></tr>
+              <tr class="sub"><td>davon gesättigte Fettsäuren</td><td>${fmt(t.satFat, 1)} g</td></tr>
+              <tr><td>Ballaststoffe</td><td>${fmt(t.fiber, 1)} g</td></tr>
+              <tr><td>Salz</td><td>${fmt(t.salt, 1)} g</td></tr>
+            </tbody>
+          </table>
+          ${ingHtml}
+        `;
+
+        openSheet('mealDetail');
+      }
+
+      /* ----------------------------------------------------------------------
+         7. MAHLZEIT BUILDER SHEET (MULTI-POSITION: PRODUKTE & ROHWERTE)
+         ---------------------------------------------------------------------- */
+      function openMealBuilder(mealId = null) {
+        ui.editingMealId = mealId;
+        ui.mbSelectedProdId = null;
+        ui.mbQtyMode = 'portion';
+        ui.mbRawKjManual = false;
+        document.getElementById('mealBuilderError').classList.add('hidden');
+        document.getElementById('mbProdSearch').value = '';
+        resetRawFields();
+
+        const now = new Date();
+        if (mealId) {
+          const meal = db.meals.find(m => m.id === mealId);
+          if (!meal) return;
+          document.getElementById('sheetMealBuilderTitle').textContent = 'Mahlzeit bearbeiten';
+          document.getElementById('mbDate').value = meal.date;
+          document.getElementById('mbTime').value = meal.time;
+          document.getElementById('mbTitle').value = meal.title || '';
+          ui.mbPositions = JSON.parse(JSON.stringify(meal.positions || []));
+        } else {
+          document.getElementById('sheetMealBuilderTitle').textContent = 'Mahlzeit erfassen';
+          document.getElementById('mbDate').value = toLocalDateStr(now);
+          document.getElementById('mbTime').value = toLocalTimeStr(now);
+          document.getElementById('mbTitle').value = '';
+          ui.mbPositions = [];
+        }
+
+        setMealBuilderMode(db.products.length > 0 ? 'product' : 'product');
+        renderBuilderProductPicker();
+        renderBuilderPositions();
+        updateBuilderTotals();
+        openSheet('mealBuilder');
+      }
+
+      function setMealBuilderMode(mode) {
+        ui.mbMode = mode;
+        document.getElementById('mbModeProdBtn').classList.toggle('active', mode === 'product');
+        document.getElementById('mbModeRawBtn').classList.toggle('active', mode === 'raw');
+        document.getElementById('mbProdArea').classList.toggle('hidden', mode !== 'product');
+        document.getElementById('mbRawArea').classList.toggle('hidden', mode !== 'raw');
+      }
+
+      function renderBuilderProductPicker() {
+        const searchWrap = document.getElementById('mbProdSearchWrap');
+        const selBox = document.getElementById('mbSelectedProdBox');
+
+        if (ui.mbSelectedProdId) {
+          const prod = db.products.find(p => p.id === ui.mbSelectedProdId);
+          if (prod) {
+            searchWrap.classList.add('hidden');
+            selBox.classList.remove('hidden');
+            document.getElementById('mbSelProdName').textContent = prod.name;
+            const pName = prod.portionName ? ` (${prod.portionName})` : '';
+            document.getElementById('mbSelProdInfo').textContent =
+              `1 Portion = ${fmt(prod.portionSize, 1)} ${prod.unit}${pName} · ${fmt(prod.per100.kcal, 0)} kcal / 100 ${prod.unit}`;
+            document.getElementById('mbQtyModeAbs').textContent = `Absolut (${prod.unit})`;
+            document.getElementById('mbQtyModePortion').classList.toggle('active', ui.mbQtyMode === 'portion');
+            document.getElementById('mbQtyModeAbs').classList.toggle('active', ui.mbQtyMode === 'abs');
+            updateSelectedProductPreview();
+            return;
+          }
+          ui.mbSelectedProdId = null;
+        }
+
+        searchWrap.classList.remove('hidden');
+        selBox.classList.add('hidden');
+
+        const listEl = document.getElementById('mbProdPickerList');
+        const q = document.getElementById('mbProdSearch').value.trim().toLowerCase();
+
+        if (db.products.length === 0) {
+          listEl.innerHTML = `
+            <div style="padding:18px 12px; text-align:center; font-size:0.8125rem; color:var(--text-secondary);">
+              Noch keine Produkte gespeichert. Tippe auf <strong>+ Neu</strong> oder nutze <strong>Rohwerte</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const filtered = db.products
+          .filter(p => !q || p.name.toLowerCase().includes(q))
+          .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="padding:14px; text-align:center; font-size:0.8125rem; color:var(--text-secondary);">Kein Produkt gefunden.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.slice(0, 30).map(p => `
+          <button class="picker-item" type="button" data-pick-prod="${p.id}">
+            <div style="min-width:0;">
+              <div class="picker-item-name">${escapeHtml(p.name)}</div>
+              <div class="picker-item-meta num">Portion: ${fmt(p.portionSize, 1)} ${p.unit}${p.portionName ? ` (${escapeHtml(p.portionName)})` : ''}</div>
+            </div>
+            <div class="picker-item-meta num" style="white-space:nowrap;">${fmt(p.per100.kcal, 0)} kcal/100${p.unit}</div>
+          </button>
+        `).join('');
+      }
+
+      function selectProductForPosition(prodId) {
+        const prod = db.products.find(p => p.id === prodId);
+        if (!prod) return;
+        ui.mbSelectedProdId = prod.id;
+        ui.mbQtyMode = 'portion';
+        document.getElementById('mbQtyInput').value = '1';
+        renderBuilderProductPicker();
+      }
+
+      function buildPendingProductPosition() {
+        if (!ui.mbSelectedProdId) return null;
+        const prod = db.products.find(p => p.id === ui.mbSelectedProdId);
+        if (!prod) return null;
+
+        const qty = parseNum(document.getElementById('mbQtyInput').value);
+        if (qty <= 0) return null;
+
+        const amount = ui.mbQtyMode === 'portion' ? round(qty * prod.portionSize, 1) : round(qty, 1);
+        const portions = ui.mbQtyMode === 'portion' ? round(qty, 2) : (prod.portionSize > 0 ? round(qty / prod.portionSize, 2) : 0);
+
+        return {
+          id: uid('pos'),
+          type: 'product',
+          productId: prod.id,
+          name: prod.name,
+          unit: prod.unit,
+          qtyMode: ui.mbQtyMode,
+          portions,
+          amount,
+          nutrients: scalePer100(prod.per100, amount),
+          ingredients: parseIngredients(prod.ingredientsRaw)
+        };
+      }
+
+      function updateSelectedProductPreview() {
+        const prod = db.products.find(p => p.id === ui.mbSelectedProdId);
+        if (!prod) return;
+        const qty = parseNum(document.getElementById('mbQtyInput').value);
+        const amount = ui.mbQtyMode === 'portion' ? round(qty * prod.portionSize, 1) : round(qty, 1);
+        const n = scalePer100(prod.per100, amount);
+        const eq = ui.mbQtyMode === 'portion'
+          ? `${fmt(amount, 1)} ${prod.unit}`
+          : `${fmt(prod.portionSize > 0 ? amount / prod.portionSize : 0, 1)} Port.`;
+
+        document.getElementById('mbSelProdPreview').innerHTML = `
+          <span><strong>${fmt(n.kcal, 0)} kcal</strong> · ${eq}</span>
+          <span>${fmt(n.protein, 1)}g E · ${fmt(n.carbs, 1)}g KH · ${fmt(n.fat, 1)}g F</span>
+        `;
+      }
+
+      function addSelectedProductPosition() {
+        const err = document.getElementById('mealBuilderError');
+        err.classList.add('hidden');
+        const pos = buildPendingProductPosition();
+        if (!pos) {
+          err.textContent = 'Bitte gib eine gültige Menge (> 0) ein.';
+          err.classList.remove('hidden');
+          return;
+        }
+        ui.mbPositions.push(pos);
+        ui.mbSelectedProdId = null;
+        document.getElementById('mbProdSearch').value = '';
+        renderBuilderProductPicker();
+        renderBuilderPositions();
+        updateBuilderTotals();
+      }
+
+      function resetRawFields() {
+        ['rawName', 'rawKcal', 'rawKj', 'rawProtein', 'rawCarbs', 'rawFat', 'rawSatFat', 'rawSugar', 'rawFiber', 'rawSalt', 'rawIngredients']
+          .forEach(id => { document.getElementById(id).value = ''; });
+        ui.mbRawKjManual = false;
+        document.getElementById('rawExtraPanel').classList.add('hidden');
+        document.getElementById('rawExtraToggleBtn').setAttribute('aria-expanded', 'false');
+        document.getElementById('rawExtraChev').style.transform = '';
+      }
+
+      function buildPendingRawPosition() {
+        const kcal = parseNum(document.getElementById('rawKcal').value);
+        const kjInput = document.getElementById('rawKj').value.trim();
+        const kj = kjInput ? parseNum(kjInput) : kcalToKj(kcal);
+        const protein = parseNum(document.getElementById('rawProtein').value);
+        const carbs = parseNum(document.getElementById('rawCarbs').value);
+        const fat = parseNum(document.getElementById('rawFat').value);
+        const satFat = parseNum(document.getElementById('rawSatFat').value);
+        const sugar = parseNum(document.getElementById('rawSugar').value);
+        const fiber = parseNum(document.getElementById('rawFiber').value);
+        const salt = parseNum(document.getElementById('rawSalt').value);
+        const name = document.getElementById('rawName').value.trim();
+        const ings = parseIngredients(document.getElementById('rawIngredients').value);
+
+        const hasData = [kcal, protein, carbs, fat, satFat, sugar, fiber, salt].some(v => v > 0) || ings.length > 0;
+        if (!hasData) return null;
+
+        return {
+          id: uid('pos'),
+          type: 'raw',
+          name: name || 'Rohe Werte',
+          nutrients: normalizeNutrients({ kcal, kj, fat, satFat, carbs, sugar, fiber, protein, salt }),
+          ingredients: ings
+        };
+      }
+
+      function addRawPosition() {
+        const err = document.getElementById('mealBuilderError');
+        err.classList.add('hidden');
+        const pos = buildPendingRawPosition();
+        if (!pos) {
+          err.textContent = 'Bitte gib mindestens einen Nährwert oder eine Zutat ein.';
+          err.classList.remove('hidden');
+          return;
+        }
+        ui.mbPositions.push(pos);
+        resetRawFields();
+        renderBuilderPositions();
+        updateBuilderTotals();
+      }
+
+      function renderBuilderPositions() {
+        const sec = document.getElementById('mbPositionsSection');
+        const list = document.getElementById('mbPositionsList');
+
+        if (ui.mbPositions.length === 0) {
+          sec.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+
+        sec.classList.remove('hidden');
+        list.innerHTML = ui.mbPositions.map((p, idx) => {
+          const meta = p.type === 'product'
+            ? (p.qtyMode === 'portion'
+                ? `${fmt(p.portions, 1)}× (${fmt(p.amount, 1)} ${p.unit})`
+                : `${fmt(p.amount, 1)} ${p.unit}`)
+            : 'Rohwerte';
+          return `
+            <div class="pos-card">
+              <div class="pos-info">
+                <div class="pos-title">${escapeHtml(p.name)}</div>
+                <div class="pos-sub num">${escapeHtml(meta)} · ${fmt(p.nutrients.kcal, 0)} kcal · ${fmt(p.nutrients.protein, 1)}g E · ${fmt(p.nutrients.carbs, 1)}g KH · ${fmt(p.nutrients.fat, 1)}g F</div>
+              </div>
+              <button class="pos-remove" type="button" data-remove-pos="${idx}" aria-label="Position entfernen">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateBuilderTotals() {
+        const list = ui.mbPositions.map(p => p.nutrients);
+        // Falls noch keine Position hinzugefügt wurde, aber gerade Werte im aktiven Bereich stehen, live mitanzeigen
+        const pending = ui.mbMode === 'product' ? buildPendingProductPosition() : buildPendingRawPosition();
+        if (pending && ui.mbPositions.length === 0) {
+          list.push(pending.nutrients);
+        }
+
+        const total = sumNutrients(list);
+        document.getElementById('mbTotalKcal').textContent = `${fmt(total.kcal, 0)} kcal`;
+        document.getElementById('mbTotalMacros').textContent =
+          `${fmt(total.protein, 1)} g E · ${fmt(total.carbs, 1)} g KH · ${fmt(total.fat, 1)} g F`;
+      }
+
+      function collectMealIngredients(positions) {
+        const seen = new Set();
+        const out = [];
+        for (const p of positions) {
+          for (const ing of (p.ingredients || [])) {
+            const key = ing.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              out.push(ing);
+            }
+          }
+        }
+        return out;
+      }
+
+      function saveMeal() {
+        const err = document.getElementById('mealBuilderError');
+        err.classList.add('hidden');
+
+        const date = document.getElementById('mbDate').value;
+        const time = document.getElementById('mbTime').value;
+        const title = document.getElementById('mbTitle').value.trim();
+
+        if (!date || !time) {
+          err.textContent = 'Bitte Datum und Uhrzeit angeben.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        // Komfort-Fallback: Wenn der Nutzer direkt auf Speichern tippt, ungespeicherte Eingabe übernehmen
+        const finalPositions = [...ui.mbPositions];
+        if (ui.mbMode === 'product') {
+          const pending = buildPendingProductPosition();
+          if (pending) finalPositions.push(pending);
+        } else {
+          const pending = buildPendingRawPosition();
+          if (pending) finalPositions.push(pending);
+        }
+
+        if (finalPositions.length === 0) {
+          err.textContent = 'Bitte füge mindestens ein Produkt oder Rohwerte hinzu.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        const mealObj = {
+          id: ui.editingMealId || uid('meal'),
+          date,
+          time,
+          title,
+          positions: finalPositions,
+          totals: sumNutrients(finalPositions.map(p => p.nutrients)),
+          ingredients: collectMealIngredients(finalPositions)
+        };
+
+        if (ui.editingMealId) {
+          const idx = db.meals.findIndex(m => m.id === ui.editingMealId);
+          if (idx !== -1) db.meals[idx] = mealObj;
+          showToast('Mahlzeit aktualisiert');
+        } else {
+          db.meals.push(mealObj);
+          showToast('Mahlzeit gespeichert');
+        }
+
+        ui.diaryDate = date;
+        saveState();
+        closeSheet('mealBuilder');
+        closeSheet('mealDetail');
+        renderAll();
+      }
+
+      /* ----------------------------------------------------------------------
+         8. RENDER: TAB 2 (AUSWERTUNG, SVG-CHART, AKKORDEON, ZUTATEN)
+         ---------------------------------------------------------------------- */
+      function getStatsRange() {
+        const a = ui.statsAnchor;
+        const p = ui.statsPeriod;
+        if (p === 'day') {
+          const ds = toLocalDateStr(a);
+          return { start: ds, end: ds, label: formatFriendlyDate(ds) };
+        }
+        if (p === 'week') {
+          const mon = getMonday(a);
+          const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+          return {
+            start: toLocalDateStr(mon),
+            end: toLocalDateStr(sun),
+            label: `KW ${getIsoWeek(mon)} · ${mon.getDate()}. ${MONTH_SHORT[mon.getMonth()]} – ${sun.getDate()}. ${MONTH_SHORT[sun.getMonth()]}`,
+            monDate: mon
+          };
+        }
+        if (p === 'month') {
+          const first = new Date(a.getFullYear(), a.getMonth(), 1);
+          const last = new Date(a.getFullYear(), a.getMonth() + 1, 0);
+          return {
+            start: toLocalDateStr(first),
+            end: toLocalDateStr(last),
+            label: `${MONTH_NAMES[a.getMonth()]} ${a.getFullYear()}`,
+            daysInMonth: last.getDate(),
+            year: a.getFullYear(),
+            month: a.getMonth()
+          };
+        }
+        if (p === 'year') {
+          const y = a.getFullYear();
+          return { start: `${y}-01-01`, end: `${y}-12-31`, label: String(y), year: y };
+        }
+        return { start: null, end: null, label: 'Gesamter Zeitraum' };
+      }
+
+      function shiftStatsPeriod(delta) {
+        const a = new Date(ui.statsAnchor.getTime());
+        if (ui.statsPeriod === 'day') a.setDate(a.getDate() + delta);
+        else if (ui.statsPeriod === 'week') a.setDate(a.getDate() + delta * 7);
+        else if (ui.statsPeriod === 'month') a.setMonth(a.getMonth() + delta);
+        else if (ui.statsPeriod === 'year') a.setFullYear(a.getFullYear() + delta);
+        ui.statsAnchor = a;
+        ui.statsActiveBarIdx = null;
+        renderStats();
+      }
+
+      function getMealsInRange(range) {
+        return db.meals.filter(m => {
+          if (range.start && m.date < range.start) return false;
+          if (range.end && m.date > range.end) return false;
+          return true;
+        });
+      }
+
+      function renderStats() {
+        document.querySelectorAll('#statsPeriodTabs .segmented-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.period === ui.statsPeriod);
+        });
+
+        const range = getStatsRange();
+        const meals = getMealsInRange(range);
+        const daysCount = new Set(meals.map(m => m.date)).size;
+
+        const isAll = ui.statsPeriod === 'all';
+        document.getElementById('statsPrevBtn').style.visibility = isAll ? 'hidden' : 'visible';
+        document.getElementById('statsNextBtn').style.visibility = isAll ? 'hidden' : 'visible';
+        document.getElementById('statsPeriodTitle').textContent = range.label;
+        document.getElementById('statsPeriodSub').textContent =
+          `${meals.length} ${meals.length === 1 ? 'Mahlzeit' : 'Mahlzeiten'} · ${daysCount} ${daysCount === 1 ? 'Tag' : 'Tage'}`;
+
+        const totals = sumNutrients(meals.map(m => m.totals));
+        renderStatsSummaryCard(totals, daysCount);
+        renderStatsChart(range, meals);
+        renderEuAccordion(totals, daysCount);
+        renderIngredientsFrequency(meals);
+      }
+
+      function renderStatsSummaryCard(totals, daysCount) {
+        const avgKcal = daysCount > 0 ? totals.kcal / daysCount : 0;
+        const pKcal = totals.protein * 4;
+        const cKcal = totals.carbs * 4;
+        const fKcal = totals.fat * 9;
+        const macroSum = pKcal + cKcal + fKcal;
+
+        const pPct = macroSum > 0 ? round((pKcal / macroSum) * 100, 0) : 0;
+        const cPct = macroSum > 0 ? round((cKcal / macroSum) * 100, 0) : 0;
+        const fPct = macroSum > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
+
+        document.getElementById('statsSummaryCard').innerHTML = `
+          <div class="stats-kcal-split">
+            <div>
+              <div class="stat-label">Gesamt</div>
+              <div class="stat-big num">${fmt(totals.kcal, 0)}<span class="stat-unit">kcal</span></div>
+            </div>
+            <div>
+              <div class="stat-label">Ø pro erfasstem Tag</div>
+              <div class="stat-big num">${fmt(avgKcal, 0)}<span class="stat-unit">kcal</span></div>
+            </div>
+          </div>
+
+          <div class="macro-bar" role="img" aria-label="Makroverteilung Eiweiß ${pPct}%, Kohlenhydrate ${cPct}%, Fett ${fPct}%">
+            ${macroSum > 0 ? `
+              <div class="macro-bar-seg" style="width:${pPct}%; background:var(--c-protein);"></div>
+              <div class="macro-bar-seg" style="width:${cPct}%; background:var(--c-carbs);"></div>
+              <div class="macro-bar-seg" style="width:${fPct}%; background:var(--c-fat);"></div>
+            ` : ''}
+          </div>
+
+          <div class="macro-legend num">
+            <div class="macro-legend-col">
+              <span class="macro-legend-head"><span class="macro-dot dot-p"></span>Eiweiß</span>
+              <span class="macro-legend-val">${fmt(totals.protein, 1)}g · ${pPct}%</span>
+            </div>
+            <div class="macro-legend-col">
+              <span class="macro-legend-head"><span class="macro-dot dot-c"></span>KH</span>
+              <span class="macro-legend-val">${fmt(totals.carbs, 1)}g · ${cPct}%</span>
+            </div>
+            <div class="macro-legend-col">
+              <span class="macro-legend-head"><span class="macro-dot dot-f"></span>Fett</span>
+              <span class="macro-legend-val">${fmt(totals.fat, 1)}g · ${fPct}%</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStatsChart(range, meals) {
+        const metric = ui.statsMetric;
+        const cfg = METRIC_CFG[metric];
+
+        document.querySelectorAll('#chartMetricPills .pill-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.metric === metric);
+        });
+
+        let buckets = [];
+        let showGoal = false;
+
+        if (ui.statsPeriod === 'day') {
+          const sorted = [...meals].sort((a, b) => a.time.localeCompare(b.time));
+          buckets = sorted.map(m => ({
+            label: m.time,
+            full: `${m.time} Uhr · ${getMealDisplayTitle(m)}`,
+            val: round(m.totals[metric] || 0, cfg.dec)
+          }));
+        } else if (ui.statsPeriod === 'week') {
+          showGoal = true;
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(range.monDate.getFullYear(), range.monDate.getMonth(), range.monDate.getDate() + i);
+            const ds = toLocalDateStr(d);
+            const sum = meals.filter(m => m.date === ds).reduce((s, m) => s + (Number(m.totals[metric]) || 0), 0);
+            buckets.push({
+              label: DAY_SHORT[d.getDay()],
+              full: `${DAY_SHORT[d.getDay()]}, ${formatDateDE(ds)}`,
+              val: round(sum, cfg.dec)
+            });
+          }
+        } else if (ui.statsPeriod === 'month') {
+          showGoal = true;
+          for (let day = 1; day <= range.daysInMonth; day++) {
+            const ds = `${range.year}-${String(range.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const sum = meals.filter(m => m.date === ds).reduce((s, m) => s + (Number(m.totals[metric]) || 0), 0);
+            buckets.push({
+              label: (day === 1 || day % 5 === 0 || day === range.daysInMonth) ? String(day) : '',
+              full: formatDateDE(ds),
+              val: round(sum, cfg.dec)
+            });
+          }
+        } else if (ui.statsPeriod === 'year') {
+          showGoal = true;
+          for (let mo = 0; mo < 12; mo++) {
+            const pref = `${range.year}-${String(mo + 1).padStart(2, '0')}`;
+            const mm = meals.filter(m => m.date.startsWith(pref));
+            const dCount = new Set(mm.map(m => m.date)).size;
+            const total = mm.reduce((s, m) => s + (Number(m.totals[metric]) || 0), 0);
+            buckets.push({
+              label: MONTH_SHORT[mo],
+              full: `${MONTH_NAMES[mo]} ${range.year} (Ø/Tag)`,
+              val: dCount > 0 ? round(total / dCount, cfg.dec) : 0
+            });
+          }
+        } else {
+          // Gesamt: nach Monaten, oder nach Tagen falls <= 1 Monat
+          const monthMap = new Map();
+          for (const m of meals) {
+            const ym = m.date.slice(0, 7);
+            if (!monthMap.has(ym)) monthMap.set(ym, []);
+            monthMap.get(ym).push(m);
+          }
+          showGoal = true;
+          if (monthMap.size <= 1) {
+            const dayMap = new Map();
+            for (const m of meals) {
+              if (!dayMap.has(m.date)) dayMap.set(m.date, []);
+              dayMap.get(m.date).push(m);
+            }
+            buckets = Array.from(dayMap.keys()).sort().map(ds => {
+              const sum = dayMap.get(ds).reduce((s, m) => s + (Number(m.totals[metric]) || 0), 0);
+              const d = parseLocalDate(ds);
+              return { label: `${d.getDate()}.${d.getMonth() + 1}.`, full: formatDateDE(ds), val: round(sum, cfg.dec) };
+            });
+          } else {
+            buckets = Array.from(monthMap.keys()).sort().map(ym => {
+              const mm = monthMap.get(ym);
+              const dCount = new Set(mm.map(m => m.date)).size;
+              const total = mm.reduce((s, m) => s + (Number(m.totals[metric]) || 0), 0);
+              const [y, mo] = ym.split('-').map(Number);
+              return {
+                label: `${MONTH_SHORT[mo - 1]} ${String(y).slice(2)}`,
+                full: `${MONTH_NAMES[mo - 1]} ${y} (Ø/Tag)`,
+                val: dCount > 0 ? round(total / dCount, cfg.dec) : 0
+              };
+            });
+          }
+        }
+
+        const readout = document.getElementById('chartReadout');
+        const canvas = document.getElementById('chartCanvas');
+
+        if (buckets.length === 0 || buckets.every(b => b.val === 0)) {
+          readout.innerHTML = `<span class="chart-readout-label">${cfg.label}</span><span class="chart-readout-val num">–</span>`;
+          canvas.innerHTML = `<div style="padding:36px 0; text-align:center; font-size:0.8125rem; color:var(--text-tertiary);">Keine Daten in diesem Zeitraum</div>`;
+          return;
+        }
+
+        const goalVal = (showGoal && cfg.goalKey) ? db.goals[cfg.goalKey] : null;
+        const maxData = Math.max(...buckets.map(b => b.val), goalVal || 0, 1);
+        const maxVal = maxData * 1.14;
+
+        const W = 400;
+        const H = 170;
+        const padL = 36;
+        const padR = 8;
+        const padT = 12;
+        const padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const ticks = [0, maxData * 0.5, maxData];
+        const gridSvg = ticks.map(t => {
+          const y = padT + plotH - (t / maxVal) * plotH;
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" />
+            <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--text-tertiary)" style="font-variant-numeric:tabular-nums;">${fmt(t, t >= 100 ? 0 : cfg.dec)}</text>
+          `;
+        }).join('');
+
+        let goalSvg = '';
+        if (goalVal && goalVal > 0) {
+          const gy = padT + plotH - (goalVal / maxVal) * plotH;
+          goalSvg = `
+            <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" />
+          `;
+        }
+
+        const step = plotW / buckets.length;
+        const barW = Math.min(26, Math.max(5, step * 0.56));
+
+        const barsSvg = buckets.map((b, i) => {
+          const cx = padL + step * i + step / 2;
+          const x = cx - barW / 2;
+          const bh = b.val > 0 ? Math.max(3, (b.val / maxVal) * plotH) : 0;
+          const y = padT + plotH - bh;
+          const isDim = ui.statsActiveBarIdx !== null && ui.statsActiveBarIdx !== i;
+          return `
+            <g class="chart-bar-g" data-bar-idx="${i}" style="cursor:pointer;">
+              <rect x="${padL + step * i}" y="${padT}" width="${step}" height="${plotH}" fill="transparent" />
+              ${bh > 0 ? `<rect class="chart-bar-rect" x="${x}" y="${y}" width="${barW}" height="${bh}" rx="${Math.min(4, barW / 2)}" fill="${cfg.color}" opacity="${isDim ? 0.35 : 1}" />` : ''}
+              ${b.label ? `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)" style="font-variant-numeric:tabular-nums;">${escapeHtml(b.label)}</text>` : ''}
+            </g>
+          `;
+        }).join('');
+
+        canvas.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${cfg.label} Verlauf">
+            ${gridSvg}
+            ${barsSvg}
+            ${goalSvg}
+          </svg>
+        `;
+
+        function updateReadout(idx) {
+          if (idx === null || !buckets[idx]) {
+            const goalTxt = goalVal ? `Ziel: ${fmt(goalVal, cfg.dec)} ${cfg.unit}` : 'Balken antippen für Details';
+            readout.innerHTML = `<span class="chart-readout-label">${cfg.label}</span><span class="chart-readout-label num">${goalTxt}</span>`;
+            return;
+          }
+          const b = buckets[idx];
+          readout.innerHTML = `
+            <span class="chart-readout-label">${escapeHtml(b.full)}</span>
+            <span class="chart-readout-val num">${fmt(b.val, cfg.dec)} ${cfg.unit}</span>
+          `;
+        }
+
+        updateReadout(ui.statsActiveBarIdx);
+
+        canvas.querySelectorAll('.chart-bar-g').forEach(g => {
+          const idx = Number(g.dataset.barIdx);
+          g.addEventListener('click', () => {
+            ui.statsActiveBarIdx = (ui.statsActiveBarIdx === idx) ? null : idx;
+            canvas.querySelectorAll('.chart-bar-g').forEach(other => {
+              const r = other.querySelector('.chart-bar-rect');
+              if (!r) return;
+              const oi = Number(other.dataset.barIdx);
+              r.setAttribute('opacity', (ui.statsActiveBarIdx !== null && ui.statsActiveBarIdx !== oi) ? '0.35' : '1');
+            });
+            updateReadout(ui.statsActiveBarIdx);
+          });
+        });
+      }
+
+      function renderEuAccordion(totals, daysCount) {
+        const card = document.getElementById('euAccordion');
+        const body = document.getElementById('euAccordionBody');
+        const btn = document.getElementById('euAccordionBtn');
+
+        card.classList.toggle('open', ui.euAccordionOpen);
+        body.classList.toggle('hidden', !ui.euAccordionOpen);
+        btn.setAttribute('aria-expanded', String(ui.euAccordionOpen));
+
+        const div = daysCount > 0 ? daysCount : 1;
+        const rows = [
+          ['Energie (kcal)', totals.kcal, 0, 'kcal', false],
+          ['Energie (kJ)', totals.kj, 0, 'kJ', true],
+          ['Fett', totals.fat, 1, 'g', false],
+          ['davon gesättigte FS', totals.satFat, 1, 'g', true],
+          ['Kohlenhydrate', totals.carbs, 1, 'g', false],
+          ['davon Zucker', totals.sugar, 1, 'g', true],
+          ['Ballaststoffe', totals.fiber, 1, 'g', false],
+          ['Eiweiß', totals.protein, 1, 'g', false],
+          ['Salz', totals.salt, 1, 'g', false]
+        ];
+
+        body.innerHTML = `
+          <table class="eu-detail-table num">
+            <thead>
+              <tr><th>Nährwert</th><th>Gesamt</th><th>Ø / Tag</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(([label, val, dec, unit, sub]) => `
+                <tr class="${sub ? 'sub' : ''}">
+                  <td>${label}</td>
+                  <td>${fmt(val, dec)} ${unit}</td>
+                  <td>${daysCount > 0 ? `${fmt(val / div, dec)} ${unit}` : '–'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      /* Zutaten-Häufigkeit aggregieren (strikt nach Vorkommnis ohne Mengenangaben) */
+      function aggregateIngredients(meals) {
+        const map = new Map();
+        for (const m of meals) {
+          for (const ing of (m.ingredients || [])) {
+            const key = ing.toLowerCase();
+            if (!map.has(key)) map.set(key, { key, name: ing, count: 0 });
+            map.get(key).count += 1;
+          }
+        }
+        return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de'));
+      }
+
+      function renderIngredientsFrequency(meals) {
+        const all = aggregateIngredients(meals);
+        const searchWrap = document.getElementById('ingSearchWrap');
+        const listEl = document.getElementById('ingStatsList');
+
+        document.getElementById('ingTotalCount').textContent = all.length > 0 ? `${all.length} Zutaten` : '';
+        searchWrap.classList.toggle('hidden', all.length <= 5);
+        if (all.length <= 5) {
+          ui.ingSearch = '';
+          document.getElementById('ingSearchInput').value = '';
+        }
+
+        if (all.length === 0) {
+          listEl.innerHTML = `<div style="padding:18px 0; text-align:center; font-size:0.8125rem; color:var(--text-tertiary);">Noch keine Zutaten in diesem Zeitraum erfasst.</div>`;
+          return;
+        }
+
+        const q = ui.ingSearch.trim().toLowerCase();
+        const filtered = q ? all.filter(i => i.key.includes(q)) : all;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="padding:16px 0; text-align:center; font-size:0.8125rem; color:var(--text-tertiary);">Keine passende Zutat gefunden.</div>`;
+          return;
+        }
+
+        const maxCount = all[0].count || 1;
+        listEl.innerHTML = `<div class="ing-list">${filtered.map(i => `
+          <div class="ing-row">
+            <div class="ing-top">
+              <span class="ing-name">${escapeHtml(i.name)}</span>
+              <span class="ing-count num">${i.count}×</span>
+            </div>
+            <div class="ing-bar-track">
+              <div class="ing-bar-fill" style="width:${Math.max(5, (i.count / maxCount) * 100)}%;"></div>
+            </div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      /* ----------------------------------------------------------------------
+         9. MENÜ, PRODUKTE-DATENBANK, ZIELE & EXPORT/IMPORT
+         ---------------------------------------------------------------------- */
+      function openMenuSheet() {
+        document.getElementById('menuProductsCount').textContent = String(db.products.length);
+        const g = db.goals;
+        document.getElementById('menuGoalsSummary').textContent = g.kcal
+          ? `${fmt(g.kcal, 0)} kcal`
+          : ([g.protein, g.carbs, g.fat].some(Boolean) ? 'Aktiv' : 'Aus');
+        document.getElementById('menuResetConfirm').classList.add('hidden');
+        applyTheme();
+        openSheet('menu');
+      }
+
+      function renderProductsDb() {
+        const list = document.getElementById('productsDbList');
+        const q = document.getElementById('productsSearchInput').value.trim().toLowerCase();
+
+        if (db.products.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state" style="padding:36px 12px;">
+              <div class="empty-title">Keine Produkte</div>
+              <div class="empty-sub">Lege häufig genutzte Lebensmittel mit EU-Nährwerttabelle an, um Mahlzeiten schnell zusammenzustellen.</div>
+            </div>
+          `;
+          return;
+        }
+
+        const filtered = db.products
+          .filter(p => !q || p.name.toLowerCase().includes(q))
+          .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div style="padding:24px 0; text-align:center; font-size:0.825rem; color:var(--text-secondary);">Kein Produkt gefunden.</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map(p => {
+          const confirming = ui.pendingProdDeleteId === p.id;
+          const pName = p.portionName ? ` (${p.portionName})` : '';
+          return `
+            <div class="db-item">
+              <div class="db-item-info">
+                <div class="db-item-name">${escapeHtml(p.name)}</div>
+                <div class="db-item-meta num">${fmt(p.per100.kcal, 0)} kcal / 100 ${p.unit} · Portion ${fmt(p.portionSize, 1)} ${p.unit}${escapeHtml(pName)}</div>
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                ${confirming ? `
+                  <button class="btn btn-danger btn-sm tap" type="button" data-confirm-del-prod="${p.id}">Löschen?</button>
+                  <button class="btn btn-secondary btn-sm tap" type="button" data-cancel-del-prod="1">Nein</button>
+                ` : `
+                  <button class="btn btn-secondary btn-sm tap" type="button" data-edit-prod="${p.id}">Bearbeiten</button>
+                  <button class="btn btn-danger btn-sm tap" type="button" data-del-prod="${p.id}" aria-label="Produkt löschen">×</button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openProductFormSheet(productId = null, returnToBuilder = false) {
+        ui.editingProductId = productId;
+        ui.pfReturnToBuilder = returnToBuilder;
+        ui.pfKjManual = false;
+        document.getElementById('prodFormError').classList.add('hidden');
+
+        const p = productId ? db.products.find(x => x.id === productId) : null;
+        document.getElementById('sheetProductFormTitle').textContent = p ? 'Produkt bearbeiten' : 'Neues Produkt';
+
+        document.getElementById('pfName').value = p ? p.name : '';
+        setProductFormUnit(p ? p.unit : 'g');
+        document.getElementById('pfPortionSize').value = p ? String(p.portionSize).replace('.', ',') : '';
+        document.getElementById('pfPortionName').value = p ? (p.portionName || '') : '';
+
+        const setN = (id, v) => { document.getElementById(id).value = p ? String(v).replace('.', ',') : ''; };
+        const n = p ? p.per100 : emptyNutrients();
+        setN('pfKcal', n.kcal);
+        setN('pfKj', n.kj);
+        setN('pfFat', n.fat);
+        setN('pfSatFat', n.satFat);
+        setN('pfCarbs', n.carbs);
+        setN('pfSugar', n.sugar);
+        setN('pfFiber', n.fiber);
+        setN('pfProtein', n.protein);
+        setN('pfSalt', n.salt);
+
+        document.getElementById('pfIngredients').value = p ? (p.ingredientsRaw || '') : '';
+        renderProductIngChips();
+        openSheet('productForm');
+      }
+
+      function setProductFormUnit(unit) {
+        ui.pfUnit = unit === 'ml' ? 'ml' : 'g';
+        document.getElementById('pfUnitG').classList.toggle('active', ui.pfUnit === 'g');
+        document.getElementById('pfUnitMl').classList.toggle('active', ui.pfUnit === 'ml');
+        document.getElementById('pfUnitText').textContent = ui.pfUnit;
+      }
+
+      function renderProductIngChips() {
+        const ings = parseIngredients(document.getElementById('pfIngredients').value);
+        document.getElementById('pfIngChips').innerHTML = ings.map(i => `<span class="chip">${escapeHtml(i)}</span>`).join('');
+      }
+
+      function saveProductForm() {
+        const err = document.getElementById('prodFormError');
+        err.classList.add('hidden');
+
+        const name = document.getElementById('pfName').value.trim();
+        const portionSize = parseNum(document.getElementById('pfPortionSize').value);
+        const portionName = document.getElementById('pfPortionName').value.trim();
+
+        if (!name) {
+          err.textContent = 'Bitte einen Produktnamen eingeben.';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (portionSize <= 0) {
+          err.textContent = 'Bitte eine Standard-Portionsgröße (> 0) angeben.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        const kcal = parseNum(document.getElementById('pfKcal').value);
+        const kjRaw = document.getElementById('pfKj').value.trim();
+        const per100 = {
+          kcal:    round(kcal, 0),
+          kj:      kjRaw ? round(parseNum(kjRaw), 0) : kcalToKj(kcal),
+          fat:     round(parseNum(document.getElementById('pfFat').value), 2),
+          satFat:  round(parseNum(document.getElementById('pfSatFat').value), 2),
+          carbs:   round(parseNum(document.getElementById('pfCarbs').value), 2),
+          sugar:   round(parseNum(document.getElementById('pfSugar').value), 2),
+          fiber:   round(parseNum(document.getElementById('pfFiber').value), 2),
+          protein: round(parseNum(document.getElementById('pfProtein').value), 2),
+          salt:    round(parseNum(document.getElementById('pfSalt').value), 2)
+        };
+
+        const prodObj = {
+          id: ui.editingProductId || uid('prod'),
+          name,
+          unit: ui.pfUnit,
+          portionSize: round(portionSize, 1),
+          portionName,
+          per100,
+          ingredientsRaw: document.getElementById('pfIngredients').value.trim()
+        };
+
+        if (ui.editingProductId) {
+          const idx = db.products.findIndex(x => x.id === ui.editingProductId);
+          if (idx !== -1) db.products[idx] = prodObj;
+          showToast('Produkt aktualisiert');
+        } else {
+          db.products.push(prodObj);
+          showToast('Produkt gespeichert');
+        }
+
+        saveState();
+        closeSheet('productForm');
+        document.getElementById('menuProductsCount').textContent = String(db.products.length);
+
+        if (ui.pfReturnToBuilder && ui.openSheets.includes('mealBuilder')) {
+          ui.pfReturnToBuilder = false;
+          selectProductForPosition(prodObj.id);
+        } else {
+          renderProductsDb();
+        }
+      }
+
+      /* Tagesziele */
+      function openGoalsSheet() {
+        const g = db.goals;
+        const setG = (id, v) => { document.getElementById(id).value = v ? String(v).replace('.', ',') : ''; };
+        setG('goalKcal', g.kcal);
+        setG('goalProtein', g.protein);
+        setG('goalCarbs', g.carbs);
+        setG('goalFat', g.fat);
+        openSheet('goals');
+      }
+
+      function saveGoals() {
+        db.goals = {
+          kcal:    parseOptionalNum(document.getElementById('goalKcal').value),
+          protein: parseOptionalNum(document.getElementById('goalProtein').value),
+          carbs:   parseOptionalNum(document.getElementById('goalCarbs').value),
+          fat:     parseOptionalNum(document.getElementById('goalFat').value)
+        };
+        saveState();
+        closeSheet('goals');
+        openMenuSheet();
+        renderAll();
+        showToast('Tagesziele gespeichert');
+      }
+
+      /* CSV & JSON Export / Import */
+      function csvCell(val) {
+        const s = String(val === null || val === undefined ? '' : val);
+        return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function downloadBlob(filename, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportMealsCsv() {
+        const header = [
+          'Datum', 'Uhrzeit', 'Name', 'Energie (kcal)', 'Energie (kJ)',
+          'Fett (g)', 'Gesättigte FS (g)', 'Kohlenhydrate (g)', 'Zucker (g)',
+          'Ballaststoffe (g)', 'Eiweiß (g)', 'Salz (g)', 'Positionen', 'Zutaten'
+        ];
+
+        const sorted = [...db.meals].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+        const rows = sorted.map(m => {
+          const t = m.totals;
+          const posText = (m.positions || []).map(p =>
+            p.type === 'product' ? `${p.name} (${fmt(p.amount, 1)} ${p.unit})` : `${p.name} (Roh)`
+          ).join(' + ');
+
+          return [
+            formatDateDE(m.date),
+            m.time,
+            getMealDisplayTitle(m),
+            fmtCsvNum(t.kcal, 0),
+            fmtCsvNum(t.kj, 0),
+            fmtCsvNum(t.fat, 1),
+            fmtCsvNum(t.satFat, 1),
+            fmtCsvNum(t.carbs, 1),
+            fmtCsvNum(t.sugar, 1),
+            fmtCsvNum(t.fiber, 1),
+            fmtCsvNum(t.protein, 1),
+            fmtCsvNum(t.salt, 1),
+            posText,
+            (m.ingredients || []).join(', ')
+          ].map(csvCell).join(';');
+        });
+
+        const csv = '\uFEFF' + [header.map(csvCell).join(';'), ...rows].join('\r\n');
+        downloadBlob(`naehrwert-mahlzeiten-${toLocalDateStr(new Date())}.csv`, csv, 'text/csv;charset=utf-8;');
+        showToast('Mahlzeiten exportiert');
+      }
+
+      function exportIngredientsCsv() {
+        const stats = aggregateIngredients(db.meals);
+        const header = ['Zutat', 'Vorkommnisse'];
+        const rows = stats.map(s => [s.name, s.count].map(csvCell).join(';'));
+        const csv = '\uFEFF' + [header.map(csvCell).join(';'), ...rows].join('\r\n');
+        downloadBlob(`naehrwert-zutaten-${toLocalDateStr(new Date())}.csv`, csv, 'text/csv;charset=utf-8;');
+        showToast('Zutaten exportiert');
+      }
+
+      function exportJsonBackup() {
+        const payload = {
+          app: 'Nährwert',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          goals: db.goals,
+          products: db.products,
+          meals: db.meals
+        };
+        downloadBlob(`naehrwert-backup-${toLocalDateStr(new Date())}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8;');
+        showToast('Backup gespeichert');
+      }
+
+      function importJsonBackup(file) {
+        const errBox = document.getElementById('importErrorBox');
+        errBox.classList.add('hidden');
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!data || !Array.isArray(data.products) || !Array.isArray(data.meals)) {
+              throw new Error('Ungültiges Backup-Format.');
+            }
+            db.products = data.products;
+            db.meals = data.meals;
+            if (data.goals && typeof data.goals === 'object') {
+              db.goals = Object.assign({ kcal: null, protein: null, carbs: null, fat: null }, data.goals);
+            }
+            saveState();
+            closeSheet('export');
+            closeSheet('menu');
+            renderAll();
+            showToast('Backup wiederhergestellt');
+          } catch (e) {
+            errBox.textContent = `Import fehlgeschlagen: ${e.message}`;
+            errBox.classList.remove('hidden');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ----------------------------------------------------------------------
+         10. NAVIGATION & MASTER RENDER
+         ---------------------------------------------------------------------- */
+      function switchTab(tab) {
+        ui.activeTab = tab;
+        const isDiary = tab === 'diary';
+        document.getElementById('navDiaryBtn').classList.toggle('active', isDiary);
+        document.getElementById('navStatsBtn').classList.toggle('active', !isDiary);
+        document.getElementById('topbarDiary').classList.toggle('hidden', !isDiary);
+        document.getElementById('topbarStats').classList.toggle('hidden', isDiary);
+        document.getElementById('viewDiary').classList.toggle('hidden', !isDiary);
+        document.getElementById('viewStats').classList.toggle('hidden', isDiary);
+        renderAll();
+      }
+
+      function renderAll() {
+        if (ui.activeTab === 'diary') renderDiary();
+        else renderStats();
+      }
+
+      /* ----------------------------------------------------------------------
+         11. EVENT-BINDINGS
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // Bottom Navigation
+        document.getElementById('navDiaryBtn').addEventListener('click', () => switchTab('diary'));
+        document.getElementById('navStatsBtn').addEventListener('click', () => switchTab('stats'));
+        document.getElementById('fabAddMealBtn').addEventListener('click', () => openMealBuilder(null));
+
+        // Topbar
+        document.getElementById('openMenuBtn').addEventListener('click', openMenuSheet);
+        document.getElementById('prevDayBtn').addEventListener('click', () => {
+          ui.diaryDate = addDays(ui.diaryDate, -1);
+          renderDiary();
+        });
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          ui.diaryDate = addDays(ui.diaryDate, 1);
+          renderDiary();
+        });
+        document.getElementById('openDateSheetBtn').addEventListener('click', () => {
+          const isDay = ui.diaryMode === 'day';
+          document.getElementById('dateModeDayBtn').classList.toggle('active', isDay);
+          document.getElementById('dateModeAllBtn').classList.toggle('active', !isDay);
+          document.getElementById('datePickerField').classList.toggle('hidden', !isDay);
+          document.getElementById('sheetDateInput').value = ui.diaryDate;
+          openSheet('date');
+        });
+
+        // Date Sheet
+        document.getElementById('dateModeDayBtn').addEventListener('click', () => {
+          ui.diaryMode = 'day';
+          document.getElementById('dateModeDayBtn').classList.add('active');
+          document.getElementById('dateModeAllBtn').classList.remove('active');
+          document.getElementById('datePickerField').classList.remove('hidden');
+          renderDiary();
+        });
+        document.getElementById('dateModeAllBtn').addEventListener('click', () => {
+          ui.diaryMode = 'all';
+          closeSheet('date');
+          renderDiary();
+        });
+        document.getElementById('sheetDateInput').addEventListener('change', (e) => {
+          if (e.target.value) {
+            ui.diaryMode = 'day';
+            ui.diaryDate = e.target.value;
+            closeSheet('date');
+            renderDiary();
+          }
+        });
+        document.getElementById('sheetJumpTodayBtn').addEventListener('click', () => {
+          ui.diaryMode = 'day';
+          ui.diaryDate = toLocalDateStr(new Date());
+          closeSheet('date');
+          renderDiary();
+        });
+
+        // Tages-Karte -> EU-Tagesdetails
+        document.getElementById('daySummaryCard').addEventListener('click', openDayDetailSheet);
+
+        // Mahlzeit-Liste -> Detail-Sheet
+        document.getElementById('mealListContainer').addEventListener('click', (e) => {
+          const row = e.target.closest('[data-open-meal]');
+          if (row) openMealDetailSheet(row.dataset.openMeal);
+        });
+
+        // Mahlzeit-Detail Actions
+        document.getElementById('detailEditMealBtn').addEventListener('click', () => {
+          if (ui.viewingMealId) openMealBuilder(ui.viewingMealId);
+        });
+        document.getElementById('detailDuplicateBtn').addEventListener('click', () => {
+          const orig = db.meals.find(m => m.id === ui.viewingMealId);
+          if (!orig) return;
+          const now = new Date();
+          const copy = JSON.parse(JSON.stringify(orig));
+          copy.id = uid('meal');
+          copy.date = toLocalDateStr(now);
+          copy.time = toLocalTimeStr(now);
+          db.meals.push(copy);
+          ui.diaryMode = 'day';
+          ui.diaryDate = copy.date;
+          saveState();
+          closeSheet('mealDetail');
+          renderAll();
+          showToast(`Dupliziert auf ${copy.time} Uhr`);
+        });
+        document.getElementById('detailDeleteBtn').addEventListener('click', () => {
+          document.getElementById('detailDeleteConfirm').classList.remove('hidden');
+        });
+        document.getElementById('detailCancelDelBtn').addEventListener('click', () => {
+          document.getElementById('detailDeleteConfirm').classList.add('hidden');
+        });
+        document.getElementById('detailConfirmDelBtn').addEventListener('click', () => {
+          db.meals = db.meals.filter(m => m.id !== ui.viewingMealId);
+          saveState();
+          closeSheet('mealDetail');
+          renderAll();
+          showToast('Eintrag gelöscht');
+        });
+
+        // Mahlzeit-Builder
+        document.getElementById('mbModeProdBtn').addEventListener('click', () => {
+          setMealBuilderMode('product');
+          updateBuilderTotals();
+        });
+        document.getElementById('mbModeRawBtn').addEventListener('click', () => {
+          setMealBuilderMode('raw');
+          updateBuilderTotals();
+        });
+        document.getElementById('mbProdSearch').addEventListener('input', renderBuilderProductPicker);
+        document.getElementById('mbNewProdBtn').addEventListener('click', () => openProductFormSheet(null, true));
+        document.getElementById('mbProdPickerList').addEventListener('click', (e) => {
+          const item = e.target.closest('[data-pick-prod]');
+          if (item) selectProductForPosition(item.dataset.pickProd);
+        });
+        document.getElementById('mbChangeProdBtn').addEventListener('click', () => {
+          ui.mbSelectedProdId = null;
+          renderBuilderProductPicker();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbQtyModePortion').addEventListener('click', () => {
+          const prod = db.products.find(p => p.id === ui.mbSelectedProdId);
+          if (!prod || ui.mbQtyMode === 'portion') return;
+          const cur = parseNum(document.getElementById('mbQtyInput').value);
+          ui.mbQtyMode = 'portion';
+          const port = prod.portionSize > 0 ? round(cur / prod.portionSize, 1) : 1;
+          document.getElementById('mbQtyInput').value = String(port || 1).replace('.', ',');
+          renderBuilderProductPicker();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbQtyModeAbs').addEventListener('click', () => {
+          const prod = db.products.find(p => p.id === ui.mbSelectedProdId);
+          if (!prod || ui.mbQtyMode === 'abs') return;
+          const cur = parseNum(document.getElementById('mbQtyInput').value);
+          ui.mbQtyMode = 'abs';
+          const abs = round(cur * prod.portionSize, 0);
+          document.getElementById('mbQtyInput').value = String(abs || prod.portionSize).replace('.', ',');
+          renderBuilderProductPicker();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbStepMinus').addEventListener('click', () => {
+          const inp = document.getElementById('mbQtyInput');
+          const cur = parseNum(inp.value);
+          const step = ui.mbQtyMode === 'portion' ? 0.5 : 10;
+          const next = Math.max(step, round(cur - step, 1));
+          inp.value = String(next).replace('.', ',');
+          updateSelectedProductPreview();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbStepPlus').addEventListener('click', () => {
+          const inp = document.getElementById('mbQtyInput');
+          const cur = parseNum(inp.value);
+          const step = ui.mbQtyMode === 'portion' ? 0.5 : 10;
+          const next = round(cur + step, 1);
+          inp.value = String(next).replace('.', ',');
+          updateSelectedProductPreview();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbQtyInput').addEventListener('input', () => {
+          updateSelectedProductPreview();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbAddProdPosBtn').addEventListener('click', addSelectedProductPosition);
+
+        // Rohwerte im Builder
+        document.getElementById('rawKcal').addEventListener('input', () => {
+          if (!ui.mbRawKjManual) {
+            const kc = parseNum(document.getElementById('rawKcal').value);
+            document.getElementById('rawKj').value = kc > 0 ? String(kcalToKj(kc)) : '';
+          }
+          updateBuilderTotals();
+        });
+        document.getElementById('rawKj').addEventListener('input', (e) => {
+          ui.mbRawKjManual = e.target.value.trim().length > 0;
+        });
+        ['rawProtein', 'rawCarbs', 'rawFat', 'rawSatFat', 'rawSugar', 'rawFiber', 'rawSalt', 'rawIngredients'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateBuilderTotals);
+        });
+        document.getElementById('rawExtraToggleBtn').addEventListener('click', () => {
+          const panel = document.getElementById('rawExtraPanel');
+          const isHidden = panel.classList.toggle('hidden');
+          document.getElementById('rawExtraToggleBtn').setAttribute('aria-expanded', String(!isHidden));
+          document.getElementById('rawExtraChev').style.transform = isHidden ? '' : 'rotate(180deg)';
+        });
+        document.getElementById('mbAddRawPosBtn').addEventListener('click', addRawPosition);
+        document.getElementById('mbPositionsList').addEventListener('click', (e) => {
+          const rem = e.target.closest('[data-remove-pos]');
+          if (!rem) return;
+          ui.mbPositions.splice(Number(rem.dataset.removePos), 1);
+          renderBuilderPositions();
+          updateBuilderTotals();
+        });
+        document.getElementById('mbSaveBtn').addEventListener('click', saveMeal);
+
+        // Auswertung
+        document.getElementById('statsPeriodTabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-period]');
+          if (!btn) return;
+          ui.statsPeriod = btn.dataset.period;
+          ui.statsAnchor = new Date();
+          ui.statsActiveBarIdx = null;
+          renderStats();
+        });
+        document.getElementById('statsPrevBtn').addEventListener('click', () => shiftStatsPeriod(-1));
+        document.getElementById('statsNextBtn').addEventListener('click', () => shiftStatsPeriod(1));
+        document.getElementById('chartMetricPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-metric]');
+          if (!btn) return;
+          ui.statsMetric = btn.dataset.metric;
+          ui.statsActiveBarIdx = null;
+          renderStats();
+        });
+        document.getElementById('euAccordionBtn').addEventListener('click', () => {
+          ui.euAccordionOpen = !ui.euAccordionOpen;
+          const card = document.getElementById('euAccordion');
+          const body = document.getElementById('euAccordionBody');
+          card.classList.toggle('open', ui.euAccordionOpen);
+          body.classList.toggle('hidden', !ui.euAccordionOpen);
+          document.getElementById('euAccordionBtn').setAttribute('aria-expanded', String(ui.euAccordionOpen));
+        });
+        document.getElementById('ingSearchInput').addEventListener('input', (e) => {
+          ui.ingSearch = e.target.value;
+          renderIngredientsFrequency(getMealsInRange(getStatsRange()));
+        });
+
+        // Menü Sheet
+        document.getElementById('menuProductsBtn').addEventListener('click', () => {
+          ui.pendingProdDeleteId = null;
+          document.getElementById('productsSearchInput').value = '';
+          renderProductsDb();
+          openSheet('products');
+        });
+        document.getElementById('menuGoalsBtn').addEventListener('click', openGoalsSheet);
+        document.getElementById('menuExportBtn').addEventListener('click', () => {
+          document.getElementById('importErrorBox').classList.add('hidden');
+          openSheet('export');
+        });
+        document.getElementById('themeSwitch').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-theme-val]');
+          if (!btn) return;
+          db.theme = btn.dataset.themeVal;
+          saveState();
+          applyTheme();
+        });
+        document.getElementById('menuResetBtn').addEventListener('click', () => {
+          document.getElementById('menuResetConfirm').classList.remove('hidden');
+        });
+        document.getElementById('cancelResetAllBtn').addEventListener('click', () => {
+          document.getElementById('menuResetConfirm').classList.add('hidden');
+        });
+        document.getElementById('confirmResetAllBtn').addEventListener('click', () => {
+          const themeKeep = db.theme;
+          db = createEmptyState();
+          db.theme = themeKeep;
+          saveState();
+          closeSheet('menu');
+          renderAll();
+          showToast('Alle Daten gelöscht');
+        });
+
+        // Produkte DB Sheet
+        document.getElementById('productsSearchInput').addEventListener('input', renderProductsDb);
+        document.getElementById('addProductDbBtn').addEventListener('click', () => openProductFormSheet(null, false));
+        document.getElementById('productsDbList').addEventListener('click', (e) => {
+          const edit = e.target.closest('[data-edit-prod]');
+          if (edit) { openProductFormSheet(edit.dataset.editProd, false); return; }
+          const del = e.target.closest('[data-del-prod]');
+          if (del) { ui.pendingProdDeleteId = del.dataset.delProd; renderProductsDb(); return; }
+          const cancel = e.target.closest('[data-cancel-del-prod]');
+          if (cancel) { ui.pendingProdDeleteId = null; renderProductsDb(); return; }
+          const confirm = e.target.closest('[data-confirm-del-prod]');
+          if (confirm) {
+            const id = confirm.dataset.confirmDelProd;
+            db.products = db.products.filter(p => p.id !== id);
+            ui.pendingProdDeleteId = null;
+            saveState();
+            renderProductsDb();
+            document.getElementById('menuProductsCount').textContent = String(db.products.length);
+            showToast('Produkt gelöscht');
+          }
+        });
+
+        // Produkt-Formular Sheet
+        document.getElementById('pfUnitG').addEventListener('click', () => setProductFormUnit('g'));
+        document.getElementById('pfUnitMl').addEventListener('click', () => setProductFormUnit('ml'));
+        document.getElementById('pfKcal').addEventListener('input', () => {
+          if (!ui.pfKjManual) {
+            const kc = parseNum(document.getElementById('pfKcal').value);
+            document.getElementById('pfKj').value = kc > 0 ? String(kcalToKj(kc)) : '';
+          }
+        });
+        document.getElementById('pfKj').addEventListener('input', (e) => {
+          ui.pfKjManual = e.target.value.trim().length > 0;
+        });
+        document.getElementById('pfIngredients').addEventListener('input', renderProductIngChips);
+        document.getElementById('pfSaveBtn').addEventListener('click', saveProductForm);
+
+        // Ziele Sheet
+        document.getElementById('saveGoalsBtn').addEventListener('click', saveGoals);
+        document.getElementById('clearGoalsBtn').addEventListener('click', () => {
+          ['goalKcal', 'goalProtein', 'goalCarbs', 'goalFat'].forEach(id => {
+            document.getElementById(id).value = '';
+          });
+        });
+
+        // Export & Backup Sheet
+        document.getElementById('expMealsCsvBtn').addEventListener('click', exportMealsCsv);
+        document.getElementById('expIngCsvBtn').addEventListener('click', exportIngredientsCsv);
+        document.getElementById('expJsonBtn').addEventListener('click', exportJsonBackup);
+        document.getElementById('impJsonBtn').addEventListener('click', () => document.getElementById('impJsonInput').click());
+        document.getElementById('impJsonInput').addEventListener('change', (e) => {
+          importJsonBackup(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        // Schließen für alle Sheets (X-Button & Backdrop)
+        document.querySelectorAll('[data-close-sheet]').forEach(el => {
+          el.addEventListener('click', () => closeSheet(el.dataset.closeSheet));
+        });
+
+        // ESC schließt das oberste Sheet
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && ui.openSheets.length > 0) {
+            closeSheet(ui.openSheets[ui.openSheets.length - 1]);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         12. INITIALISIERUNG
+         ---------------------------------------------------------------------- */
+      applyTheme();
+      enableSheetSwipeToDismiss();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
